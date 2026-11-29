@@ -11,6 +11,8 @@ import preferences from '@ohos.data.preferences';
 import cryptoFramework from '@ohos.security.cryptoFramework';
 import util from '@ohos.util';
 import hilog from '@ohos.hilog';
+import image from '@ohos.multimedia.image';
+import { buffer } from '@kit.ArkTS';
 import {
   AbilityAware, AbilityPluginBinding, Any, EventChannel, EventSink, FlutterPlugin,
   FlutterPluginBinding, MethodCall, MethodChannel, MethodResult, NewWantListener
@@ -20,6 +22,7 @@ const ACTION = 'io.github.ccch1mneyyy.dsh_app.NOTIFICATION';
 const APPROVAL_ACTION = ACTION + '_APPROVAL';
 const LABEL = 'dsh-chat:';
 const LIVE_LABEL = LABEL + 'live';
+const LIVE_DONE_LABEL = LABEL + 'live-done';
 const SLOT = notificationManager.SlotType.SERVICE_INFORMATION;
 // requestEnableNotification's refusal, now or from an earlier dialog.
 const REFUSED = 1600004;
@@ -134,6 +137,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
   private static queue: Promise<void> = Promise.resolve();
   private static tapQueue: Promise<void> = Promise.resolve();
   private static liveOwner?: NotifyPlugin;
+  private static liveIcons: Map<string, image.PixelMap> = new Map();
 
   getUniqueClassName(): string { return 'DshNotifyPlugin'; }
 
@@ -385,6 +389,27 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
 
   // This build has no Huawei LiveViewKit. Keep its ordinary fallback independent
   // of HMS types and report that capability separately from a system live view.
+  /// The pet's still, decoded once per distinct payload: a review-sized PNG the
+  /// Dart side renders from the chosen pack's first frame.
+  private async liveIcon(data: string): Promise<image.PixelMap | undefined> {
+    const cached = NotifyPlugin.liveIcons.get(data);
+    if (cached !== undefined) return cached;
+    try {
+      const bytes: buffer.Buffer = buffer.from(data, 'base64');
+      const source: image.ImageSource = image.createImageSource(bytes.buffer as ArrayBuffer);
+      const pixel: image.PixelMap = await source.createPixelMap({ desiredSize: { width: 96, height: 96 } });
+      await source.release();
+      if (NotifyPlugin.liveIcons.size > 3) NotifyPlugin.liveIcons.clear();
+      NotifyPlugin.liveIcons.set(data, pixel);
+      return pixel;
+    } catch (_e) {
+      // A pet that no longer decodes must not take the status down with it.
+      return undefined;
+    }
+  }
+
+  // Huawei LiveViewKit needs an app that may show a live view (AGC permission);
+  // until this app has it, the same status is an ongoing notification.
   private async showLive(call: MethodCall, generation: number): Promise<void> {
     const activity: Any = call.argument('activity');
     if (call.argument('enabled') !== true || activity === null || activity === undefined) {
@@ -393,9 +418,6 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     if (!(activity instanceof Map)) throw new NotifyError('bad_args', '进度通知缺少有效状态。');
     const data: Map<string, Any> = activity as Map<string, Any>;
     const kind: Any = data.get('kind');
-    // ChatAlerts remains the sole owner of completion/error notifications.
-    if (kind === 'done' || kind === 'failed') { await this.clearLive(); return; }
-    if (kind !== 'running' && kind !== 'waiting') throw new NotifyError('bad_args', '进度通知状态无效。');
     const session: Any = data.get('sessionId');
     const host: Any = data.get('host');
     const text: Any = data.get('publicText');
@@ -407,16 +429,40 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     const signer = this.signer;
     if (!signer) throw new NotifyError('ohos_detached', '通知通道已关闭。');
     if (this.bundleName === '' || this.abilityName === '') throw new NotifyError('no_ability', '请先打开应用窗口。');
+    const route: NotifyRoute = { sessionId: session, host: host, kind: 'live', eventId: eventId };
+    // Completion: the ongoing line goes away and its answer becomes a normal
+    // notification, so the work is announced once and a tap brings the app back.
+    if (kind === 'done' || kind === 'failed') {
+      await this.clearLive();
+      const permission = await this.permissions();
+      if (!permission.enabled || !permission.slot) return;
+      const detail: Any = data.get('summary');
+      const title = kind === 'done' ? '工作完成' : '工作中断';
+      const agent = await this.openAgent(route, signer);
+      const request: notificationManager.NotificationRequest = {
+        id: 1, label: LIVE_DONE_LABEL, notificationSlotType: SLOT,
+        tapDismissed: true, isAlertOnce: true, wantAgent: agent,
+        content: { notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
+          normal: { title: title, text: typeof detail === 'string' && detail.length > 0 ? detail : text } }
+      };
+      this.ensureCurrent(generation);
+      await notificationManager.publish(request);
+      this.ensureCurrent(generation);
+      return;
+    }
+    if (kind !== 'running' && kind !== 'waiting') throw new NotifyError('bad_args', '进度通知状态无效。');
+    const pet: Any = call.argument('petPng');
+    const icon: image.PixelMap | undefined = typeof pet === 'string' && pet.length > 0 ? await this.liveIcon(pet) : undefined;
     const permission = await this.permissions();
     if (!permission.enabled || !permission.slot) throw new NotifyError('permission', '系统未允许此类通知，请在通知设置中开启。');
-    const route: NotifyRoute = { sessionId: session, host: host, kind: 'live', eventId: eventId };
     const agent = await this.openAgent(route, signer);
     const request: notificationManager.NotificationRequest = {
       id: 0, label: LIVE_LABEL, notificationSlotType: SLOT,
-      tapDismissed: true, isAlertOnce: true, wantAgent: agent,
+      isOngoing: true, tapDismissed: false, isAlertOnce: true, wantAgent: agent,
       content: { notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
-        normal: { title: 'DSH Go', text: text } }
+        normal: { title: kind === 'waiting' ? '等你确认' : 'DSH 正在工作', text: text } }
     };
+    if (icon !== undefined) request.largeIcon = icon;
     this.ensureCurrent(generation);
     await notificationManager.publish(request);
     NotifyPlugin.liveOwner = this;

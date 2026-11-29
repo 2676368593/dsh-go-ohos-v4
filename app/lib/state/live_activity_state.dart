@@ -2,6 +2,7 @@
 // state in words, pushed to `dsh/notify` whenever it changes.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -78,12 +79,59 @@ final liveActivityBridgeProvider = Provider<void>((ref) {
     final channel = ref.read(notifyChannelProvider);
     ref.onDispose(() => unawaited(channel.live(const LivePush(enabled: false))));
   }
+  final ohos = os == 'ohos' ? _OhosLiveSender(ref) : null;
   ref.listen<LivePush>(livePushProvider, (previous, next) {
     if (previous == next) return;
+    if (ohos != null) { ohos.send(next); return; }
     unawaited(ref.read(notifyChannelProvider).live(next));
   }, fireImmediately: true);
 });
 
+/// OHOS: the ongoing status notification, with the pet's still as its large
+/// icon. One push at a time so a slow drawing never lands after a newer one.
+class _OhosLiveSender {
+  _OhosLiveSender(this.ref);
+
+  final Ref ref;
+  Future<void> _tail = Future.value();
+  final _arts = <String, LiveArt>{};
+  String? _sent;
+
+  void send(LivePush push) => _tail = _tail.then((_) => _send(push)).catchError((Object _) {});
+
+  Future<void> _send(LivePush push) async {
+    if (!ref.mounted) return;
+    final activity = push.activity, packId = push.packId;
+    final art = push.enabled && activity != null && packId != null && activity.kind != LiveKind.done && activity.kind != LiveKind.failed
+        ? await _art(packId, activity.mood)
+        : null;
+    if (!ref.mounted) return;
+    final channel = ref.read(notifyChannelProvider);
+    if (art == null) {
+      _sent = null;
+      await channel.live(push);
+      return;
+    }
+    await channel.liveWith(push, {
+      if (art.key != _sent) 'petPng': base64Encode(art.png),
+    });
+    _sent = art.key;
+  }
+
+  Future<LiveArt?> _art(String packId, PetStateName mood) async {
+    try {
+      final pack = await ref.read(petPackProvider(packId).future);
+      final key = '${identityHashCode(pack)}/${mood.name}';
+      if (_arts[key] case final art?) return art;
+      final art = await liveArtOf(pack, mood, ref.read(petAssetBundleProvider));
+      if (art == null) return null;
+      if (_arts.length >= 16) _arts.remove(_arts.keys.first);
+      return _arts[key] = art;
+    } on Object {
+      return null;
+    }
+  }
+}
 /// One push at a time, in order: the still for an older state, slow to draw,
 /// can't land on a newer one. Each picture crosses the channel once.
 class _IosLiveSender {
