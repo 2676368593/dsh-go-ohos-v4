@@ -13,10 +13,21 @@
 |---|---|
 | 上游基线 | 上游 `85fb94a`（2026-11-29） |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 可安装包 | [`dsh-go-v4.1-signed.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1) · 122,403,733 字节 · sha256 `568668337089075F0B2F0275E8A5AF16F0C826A009CC99F53AEA2D472A282747` |
-| 签名 | 调试证书，只有登记过 UDID 的设备能装；其他设备请自行编译签名 |
+| 软件包 | [`dsh-go-v4.1-unsigned.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1) · 122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49` |
+| 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
 
-HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包后重签；`.github/workflows/` 就是流水线本体。
+HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
+
+签名（用 DevEco 自带的 `hap-sign-tool.jar`，把尖括号换成自己的证书、profile 和口令）：
+
+```powershell
+$java = "<DevEco>\jbr\bin\java.exe"
+$jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
+& $java -jar $jar sign-app -keyAlias "<alias>" -signAlg "SHA256withECDSA" -mode "localSign" `
+  -appCertFile "<cert>.cer" -profileFile "<profile>.p7b" `
+  -inFile "dsh-go-v4.1-unsigned.hap" -outFile "dsh-go-v4.1-signed.hap" `
+  -keystoreFile "<key>.p12" -keyPwd "<pwd>" -keystorePwd "<pwd>" -profileSigned "1"
+```
 
 ## 改了什么
 
@@ -51,6 +62,8 @@ HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编�
 | HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功；自定义桌宠（`user-kunkun`）冷启动即显示；`boot.json` 为 `strikes:0`、`failure:null`；引擎 `engineRun` |
 
 发图（`DshImgCodec` 插件）沿用 `ohos-patches/` 里那套修复，v4 上已验证，v4.1 只换了 Dart 侧产物。
+
+上表实测装的是这份**未签名包 + 本机调试证书**签出来的版本；签名只往包里加签名块，不改变包内代码。
 
 ## 分支
 
