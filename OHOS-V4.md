@@ -14,7 +14,7 @@
 |---|---|
 | 上游基线 | `ccch1mneyyy/dsh-Go` @ `2068c27` |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 发行产物 | `dsh-go-v4-signed.hap`（122,399,636 字节），见 Releases `v4` |
+| 发行产物 | [`dsh-go-v4-signed.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)（122,399,636 字节） |
 | 签名 | 调试证书，只有登记过 UDID 的设备能装；其他设备请自行编译签名 |
 
 ## 改了什么
@@ -64,5 +64,6 @@ cd dsh-go-ohos-v4
 ```
 
 - 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。
+- 本仓库暂未包含上游 `.github/workflows/`（推送权限限制）；需要 CI 时从上游同版本取回该目录。
 - 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
