@@ -1,5 +1,5 @@
-> **本仓库是上游的修改版**：`2676368593/dsh-go-ohos-v4` — [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（AGPL-3.0，原作者 **ccch1mneyyy**）的鸿蒙侧构建，v4 版源码。
-> 原作者、改动清单、测试机型与构建说明见 **[OHOS-V4.md](OHOS-V4.md)**。
+> **本仓库是上游的鸿蒙侧构建修改版**：源码基于 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（AGPL-3.0），当前为 v4.1。
+> 改动清单、测试机型与构建说明见 **[OHOS-V4.md](OHOS-V4.md)**。
 
 <p align="center">
   <b>简体中文</b> · <a href="README.en.md">English</a>
