@@ -175,7 +175,14 @@ class EngineFailureCard extends ConsumerWidget {
     // close of the app looks like on HarmonyOS. With launch auto-start off nothing
     // clears that record, so the card would cover the idle state for good; wait for
     // the second run in a row, the threshold EngineControl.shouldAutoStart holds at.
-    if (failure.kind == FailureKind.killed && failure.causeUnknown && status.strikes < 2) return false;
+    // A safe-mode run that ended this way is a different story: the user asked for
+    // safe mode and still has to be offered the way back out.
+    if (failure.kind == FailureKind.killed &&
+        failure.causeUnknown &&
+        !failure.safeMode &&
+        status.strikes < 2) {
+      return false;
+    }
     return true;
   }
 

@@ -42,9 +42,9 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 
 - **现象**：App 被系统回收或强杀过一次后，再打开时恢复卡片常驻，盖住空闲界面。
 - **原因**：`boot.json` 留下 `kind=killed` + `causeUnknown` 的失败记录；自启动关闭时没有流程会清掉它，而旧规则是「有 failure 且引擎空闲」就出卡片。
-- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片。
+- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片，安全模式里没起来的记录也照旧立即出（用户得看到「正常启动」那个入口）。
 
-合计 2 个文件、21 增 6 删。这两处在上游 `2068c27` → `85fb94a` 之间没有变化，所以补丁在 v4.1 上原样成立。
+改动落在 2 个源文件（28 增 6 删）加 1 个测试：上游 `app/test/engine/harmony_reset_test.dart` 断言过「一次就出卡片」的旧行为，已按新规则改成「第一次不出、第二次出」。这两处在上游 `2068c27` → `85fb94a` 之间没有变化，所以补丁在 v4.1 上原样成立。
 
 ## 安装包额外包含（上一版修复，源码在 `ohos-patches/`）
 
