@@ -13,9 +13,10 @@
 |---|---|
 | 上游基线 | 上游 `85fb94a`（2026-11-29） |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 可安装包 | [`dsh-go-v4-signed.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)（122,399,636 字节，基于上游 `2068c27`） |
-| v4.1 | 仅源码：把下面两处修复 rebase 到上游 `85fb94a`，没有出新包 |
+| 可安装包 | [`dsh-go-v4.1-signed.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1) · 122,403,733 字节 · sha256 `568668337089075F0B2F0275E8A5AF16F0C826A009CC99F53AEA2D472A282747` |
 | 签名 | 调试证书，只有登记过 UDID 的设备能装；其他设备请自行编译签名 |
+
+HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包后重签；`.github/workflows/` 就是流水线本体。
 
 ## 改了什么
 
@@ -44,12 +45,12 @@
 
 ## 测试机型
 
-| 机型 | 系统 | API |
-|---|---|---|
-| HUAWEI MatePad 11.5"S（`TGR-W20`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 |
-| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 |
+| 机型 | 系统 | API | v4.1 实测 |
+|---|---|---|---|
+| HUAWEI MatePad 11.5"S（`TGR-W10`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | `boot.json` 为 `strikes:1` + `killed`/原因未知，界面照常显示、无恢复卡片；自定义桌宠正常；引擎 `engineRun` |
+| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功；自定义桌宠（`user-kunkun`）冷启动即显示；`boot.json` 为 `strikes:0`、`failure:null`；引擎 `engineRun` |
 
-在这两台机器上验证的是 `v4` 的安装包：冷启动直达自定义宠物、关自启动 + 强杀后无恢复卡片、发图正常。v4.1 只做源码 rebase，没有重新打包，所以这两项没有新的真机结果。
+发图（`DshImgCodec` 插件）沿用 `ohos-patches/` 里那套修复，v4 上已验证，v4.1 只换了 Dart 侧产物。
 
 ## 分支
 
@@ -65,6 +66,6 @@ git clone --depth 1 https://github.com/2676368593/dsh-go-ohos-v4
 cd dsh-go-ohos-v4
 ```
 
-- 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。仓库自带 `.github/workflows/ohos-compile.yml`，push 到 `main` 会在这条流水线上编出 `libapp.so`。
+- 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
 - 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v4.1 就是这么做的：整体换成上游 `85fb94a` 的树，再套这两处补丁）。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
