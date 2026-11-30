@@ -1,6 +1,6 @@
-# DSH Go · 鸿蒙侧构建 v4.2
+# DSH Go · 鸿蒙侧构建 v5.0
 
-本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**，面向 HarmonyOS（OHOS）侧的构建与缺陷修复。除下列改动外，源码与上游一致。
+本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.5.0** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加两处鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
 
 ## 原作者与许可
 
@@ -11,17 +11,17 @@
 
 | 项 | 值 |
 |---|---|
-| 本仓库版本 | **v4.2**（2026-11-30）· 上一版 `v4.1` |
-| 应用版本 | 1.4.1（基于上游 `85fb94a`） |
-| 上游最新 | `v1.5.0`（`f1e8321`，2026-11-29）· 本仓库还没 rebase 过去 |
+| 本仓库版本 | **v5.0**（2026-11-30）· 上一版 `v4.2` |
+| 应用版本 | **1.5.0**（上游 `v1.5.0` / `f1e8321`） |
+| 上游最新 | `v1.5.0` · 已跟上 |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 软件包 | [`dsh-go-v4.2-unsigned.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2) · 122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A` |
-| 历史版本 | [`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
+| 软件包 | [`dsh-go-v5.0-unsigned.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0) · 122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455` |
+| 历史版本 | [`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
 | 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
 
 HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
 
-> `v4.2` = 新 Dart（`f378a18`，含下面第 2 条的安全模式修复）+ `v9` 重编过的 ArkTS（第 3 条，HMS 模块名已修）。`v4.1` 的包只含旧 ArkTS，扫码/语音/分享仍是坏的。
+> `v5.0` = 上游 1.5.0 的 Dart 产物 + `v9` 重编过的 ArkTS（`ets/modules.abc` / `ets/widgets.abc`）。1.5.0 没有改 `app/ohos/`，所以那份 abc 仍然适用。
 
 签名（用 DevEco 自带的 `hap-sign-tool.jar`，把尖括号换成自己的证书、profile 和口令）：
 
@@ -30,7 +30,7 @@ $java = "<DevEco>\jbr\bin\java.exe"
 $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 & $java -jar $jar sign-app -keyAlias "<alias>" -signAlg "SHA256withECDSA" -mode "localSign" `
   -appCertFile "<cert>.cer" -profileFile "<profile>.p7b" `
-  -inFile "dsh-go-v4.2-unsigned.hap" -outFile "dsh-go-v4.2-signed.hap" `
+  -inFile "dsh-go-v5.0-unsigned.hap" -outFile "dsh-go-v5.0-signed.hap" `
   -keystoreFile "<key>.p12" -keyPwd "<pwd>" -keystorePwd "<pwd>" -profileSigned "1"
 ```
 
@@ -72,17 +72,17 @@ hdc -t <设备> shell param get const.ohos.apiversion
 hdc -t <设备> shell param get const.product.software.version   # 具体系统版本号
 
 # 包要求哪个 API（解压看 module.json；Windows 用 7z/资源管理器打开也行）
-unzip -p dsh-go-v4.2-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targetAPIVersion"'
+unzip -p dsh-go-v5.0-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targetAPIVersion"'
 ```
 
 想在更低的鸿蒙版本上跑，得用对应版本的 HarmonyOS SDK 和 oh-flutter 重新编整个包（`compileSdkVersion`、`targetAPIVersion` 一起降），改签名解决不了；本仓库没有做这件事，只发了 API 26 的包。
 
 ### 步骤
 
-1. 从 Releases 下未签名包 `dsh-go-v4.2-unsigned.hap`（或历史版本 `v4.1` / `v4`）。
-2. 按上一节的命令签名，得到 `dsh-go-v4.2-signed.hap`。
+1. 从 Releases 下未签名包 `dsh-go-v5.0-unsigned.hap`（或历史版本 `v4.2` / `v4.1` / `v4`）。
+2. 按上一节的命令签名，得到 `dsh-go-v5.0-signed.hap`。
 3. 连设备：无线调试用 `hdc tconn <ip>:<port>`（端口在设备的「无线调试」页），USB 直连不用；`hdc list targets` 能看到设备即可。
-4. 安装：`hdc -t <设备> install -r dsh-go-v4.2-signed.hap`
+4. 安装：`hdc -t <设备> install -r dsh-go-v5.0-signed.hap`
 5. 启动：`hdc -t <设备> shell aa start -a EntryAbility -b com.ztiehan.dshapp`
 6. 卸载：`hdc -t <设备> uninstall com.ztiehan.dshapp`
 
@@ -98,21 +98,39 @@ unzip -p dsh-go-v4.2-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 装完打不开 / 闪退 | `hdc shell hilog -x` 看 `LastFatalMessage`；签名对但包和系统版本不匹配时也会这样 |
 | `hdc` 找不到设备 | 换线/换口，或 `hdc kill` 后重连；无线调试的端口每次开启都会变 |
 
-## 改了什么
+## 跟上上游 1.5.0
 
-### 1. 桌宠冷启动总是回到内置宠物 · `app/lib/pets/pet_prefs.dart`
+上游 1.5.0 只发了 Android 包，鸿蒙包由这里用它的源码自己编。这一版上游带来的东西（完整文案见上游 `docs/changelog.md` 与 `v1.5.0` 的 Release）：
 
-- **现象**：冷启动后桌宠永远是内置 Deepy，之前选的自定义宠物、自定义尺寸、缩放位置都不生效。
-- **原因**：偏好里的 `pet.custom_height`、`pet.position` 可能是整数；`SharedPreferences.getDouble()` 内部 `as double?` 强转直接抛异常，整次 `PetPrefsController._load()` 落进 catch，只保留默认值。
-- **改动**：新增 `_number()`，按 `num` 读数再 `toDouble()`，读不到才用默认值。选中的宠物、尺寸、缩放与位置在冷启动后保持不变。
+**新功能**
 
-### 2. 关掉自启动后空闲界面被「引擎没有正常退出」卡片盖住 · `app/lib/ui/safe_mode/engine_failure_card.dart`
+- **右侧栏信息页重做**：标题（点它重命名）、用时、步骤、改动文件、`tokens/秒`、上下文占用在最上面，数字点进对话详情对应页签；下面依次是工作区、模型、思考深度、权限、计划模式、Agent 预设、主机、DSH 版本（前四项可直接改）；按需出现进度、后台任务、子代理。对话详情有后台任务时多一个「后台」页签，顶栏状态行会写出还在跑的后台任务数。
+- **追踪工作区的 PR**：工作区是 GitHub 仓库且当前分支有 PR 时，信息页多一行：编号、CI 通过几项、评审结论、圆点状态；点开能在 GitHub 打开；开着的 PR 列出每项检查（最多 100）、评审和能否合并。侧栏开着自动刷新，每轮结束立刻再查。公开仓库免登录，私有仓库可在这行登录（需要 `repo` 权限，令牌只存本机、只发给 GitHub）。
+- **小屋里看聊天记录**：半屏或全屏展开，她不离场；完整模式下按聊天页样式显示 Markdown、图片和交互组件，回合留下的文件能直接打开；可按图片/文件、看屏吐槽筛选，也能搜索。
+- **看屏吐槽说完整**：App 外看屏陪伴时，悬浮气泡显示完整吐槽，点开就是她说这句的那段对话，能接着回。
+- **插件市场风险提示**：第一次进插件市场先说明第三方插件风险，确认后再进。
+
+**改进**
+
+- **跨屏选字**：长按选中后可上下滚动，手柄拖到边缘继续滚动，长段落能一次选完；选区和手柄换成玻璃质感。
+- **内存和存储**：内存紧张时释放机器人头像的静帧缓存，离开图片预览后放掉整图解码；首次安装和更新引擎时运行时里整页的零不再占磁盘；朗读少一份整句拷贝。
+
+**修复**
+
+- **立即发送**：排队消息点「立即发送」会等主机真正空闲再发。
+- **权限面板**：本机非安全模式下，新对话权限默认值显示正确，「设回工作区权限」按钮回来。
+- **桌宠设置**：冷启动后保留自定义的宠物大小和位置。
+- **看屏吐槽的记录**：吐槽记在她说话时的那段对话里；悬浮聊天框历史晚到时不会冲掉刚发的话。
+
+## 我们在上游之上做的
+
+### 1. 引擎失败卡片阈值 · `app/lib/ui/safe_mode/engine_failure_card.dart`
 
 - **现象**：App 被系统回收或强杀过一次后，再打开时恢复卡片常驻，盖住空闲界面。
 - **原因**：`boot.json` 留下 `kind=killed` + `causeUnknown` 的失败记录；自启动关闭时没有流程会清掉它，而旧规则是「有 failure 且引擎空闲」就出卡片。
-- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片，安全模式里没起来的记录也照旧立即出（用户得看到「正常启动」那个入口）。
+- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片，安全模式里没起来的记录也照旧立即出（用户得看到「正常启动」那个入口）。上游 `app/test/engine/harmony_reset_test.dart` 断言过「一次就出卡片」，已按新规则改成「第一次不出、第二次出」。
 
-### 3. 扫码 / 语音 / 分享 在鸿蒙 7 上不可用 · 重编 ArkTS（源码不动）
+### 2. 扫码 / 语音 / 分享 在鸿蒙 7 上不可用 · 重编 ArkTS（源码不动）
 
 - **现象**：远程主机里点「扫码」只有一句「二维码识别器不可用」，语音和分享也跟着废掉。
 - **原因**：HAP 内 `ets/modules.abc` 里 HMS kit 的模块请求是老写法 `@hms.core.scan.scanBarcode`（点号），HarmonyOS 7 运行时按 `@hms:core.scan.scanBarcode`（冒号，和 `@ohos:file.fs` 同一种形态）注册，于是加载即 `ReferenceError`，被 `loadScanKit()` 的 catch 吞掉。
@@ -120,9 +138,9 @@ unzip -p dsh-go-v4.2-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 为什么这一个字符会波及语音、分享，以及排查用的对照实验，单独记在 [ohos-hms-record.md](ohos-hms-record.md)。
 
-前两条改动落在 2 个源文件（28 增 6 删）加 1 个测试：上游 `app/test/engine/harmony_reset_test.dart` 断言过「一次就出卡片」的旧行为，已按新规则改成「第一次不出、第二次出」。这两处在上游 `2068c27` → `85fb94a` 之间没有变化，所以补丁原样成立；第 3 条不是源码改动，是编译产物。
+> 桌宠冷启动那条**不在**这里：上游 1.5.0 已经自己修好（`app/lib/pets/pet_prefs.dart` 的 `_readDouble`），本仓库撤掉了自己那份补丁，用上游的实现。
 
-## 安装包额外包含（上一版修复，源码在 `ohos-patches/`）
+## 安装包额外包含（源码在 `ohos-patches/`）
 
 | 补丁 | 作用 |
 |---|---|
@@ -133,12 +151,12 @@ unzip -p dsh-go-v4.2-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 ## 测试机型
 
-| 机型 | 系统 | API | v4.2 实测 |
+| 机型 | 系统 | API | v5.0 实测 |
 |---|---|---|---|
-| HUAWEI MatePad 11.5"S（`TGR-W10`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 扫码：点「扫码」拉起系统扫码页、相机预览正常（不再是红字）；`boot.json` 为 `strikes:1` + `killed`/原因未知，界面照常显示、无恢复卡片；自定义桌宠正常；引擎 `engineRun` |
-| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功；自定义桌宠（`user-kunkun`）冷启动即显示；`boot.json` 为 `strikes:1` + `killed`/原因未知但界面无卡片；引擎 `engineRun` |
+| HUAWEI MatePad 11.5"S（`TGR-W10`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功；1.5.0 新版**右侧栏「信息」**正常打开（标题/用时/步骤/改动文件/tokens 每秒/上下文，工作区、模型、思考深度、权限、计划模式、Agent 预设、主机、版本都在）；`boot.json` 为 `strikes:1` + `killed`/原因未知但界面无恢复卡片；自定义桌宠正常；引擎 `engineRun` |
+| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 本版**未重装**（设备当时没连上）；上一版 v4.2 上桌宠、卡片、引擎正常 |
 
-发图（`DshImgCodec` 插件）沿用 `ohos-patches/` 里那套修复，v4 上已验证。语音的录音入口（麦克风授权弹窗）正常，HMS 相关报错为 0；分享与扫码同属那一族模块，随这次重编一起恢复。
+扫码 / 语音 / 分享的修复与 v4.2 用的是同一份 ArkTS（1.5.0 没改 `app/ohos/`），v4.2 已在平板上实测能拉起系统扫码页；v5.0 只换了 Dart 侧产物，未单独复测。
 
 上表实测装的是这份**未签名包 + 本机调试证书**签出来的版本；签名只往包里加签名块，不改变包内代码。
 
@@ -146,7 +164,7 @@ unzip -p dsh-go-v4.2-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 | 分支 | 内容 |
 |---|---|
-| `main` | v4.2：上游 `85fb94a` + 三项修复（前两项源码，第三项重编 ArkTS） |
+| `main` | v5.0：上游 `1.5.0`（`f1e8321`）+ 上面两处修改 |
 | `wip/notify-pet` | 通知栏宠物实验（常驻工作状态通知带宠物图、完成通知），**未验证**：打包后启动崩溃，勿用于日常 |
 
 ## 构建与继续开发
@@ -157,5 +175,5 @@ cd dsh-go-ohos-v4
 ```
 
 - 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
-- 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v4.1 就是这么做的：整体换成上游 `85fb94a` 的树，再套这两处补丁）。
+- 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v5.0 就是这么做的：整体换成上游 `f1e8321` 的树，再套这两处修改）。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
