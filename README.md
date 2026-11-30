@@ -38,7 +38,7 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 
 | 项 | 要求 |
 |---|---|
-| 设备 | HarmonyOS 7（API **26**）及以上；打开「开发者模式」，并开启 USB 调试或无线调试 |
+| 设备 | HarmonyOS 7（API **26**）及以上；打开「开发者模式」，并开启 USB 调试或无线调试。为什么卡在 API 26，见下面的「系统版本 ≠ API level」 |
 | 电脑 | Windows / macOS / Linux 都行，装 [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/)（含 HarmonyOS SDK 26），里面自带 `hdc` 和 `hap-sign-tool.jar` |
 | 签名工具 | `<DevEco>/jbr/bin/java.exe` + `<HarmonyOS SDK>/toolchains/lib/hap-sign-tool.jar` |
 | 账号 | **华为开发者联盟账号**（已实名），在 [AppGallery Connect](https://developer.huawei.com/consumer/cn/service/josp/agc/index.html) 建一个应用，包名必须和包一致：`com.ztiehan.dshapp` |
@@ -46,6 +46,34 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 | 磁盘 | 安装包约 117 MB；装完还要解运行时缓存，设备上建议留 1 GB 以上 |
 
 > **调试 Profile 只认登记过的机器。** 换设备或换账号，要在 AGC 里把新设备的 UDID 加进 Profile 并重新下载 `.p7b`，再用它重新签名；否则装的时候报 `9568329 verify signature failed`。包名也不能和 Profile 里的不一致。
+
+### 系统版本 ≠ API level
+
+鸿蒙每个系统版本自带一个 **API level**（官方版本号括号里那个数字，比如 `6.0.0(20)`、`7.0.0(111)` 对应的 API 是 26）。HAP 的 `module.json` 把 `minAPIVersion` / `targetAPIVersion` 写死了，装到低于 `minAPIVersion` 的设备上会被系统直接拒，报 `9568297 older sdk version` —— 这时跟签名、包本身都没关系，就是系统太旧。
+
+| HarmonyOS | API level |
+|---|---|
+| 5.0.x | 12 ~ 17（官方表里 5.0.4=16、5.0.5=17） |
+| 6.0.x | 20 ~ 22 |
+| 6.1.x | 23 ~ 24 |
+| 7.0 | 26 |
+
+完整对照以官方《[所有 HarmonyOS 版本](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/overview-allversion)》为准。**本仓库的包是 `minAPIVersion 26 / targetAPIVersion 26`**（HarmonyOS 7 的 SDK 编的），所以只能装 API 26 及以上；两台测试机 `const.ohos.apiversion` 都是 26。
+
+实测过一次这件事：同一台 MatePad 升到 HarmonyOS 7 之前 `const.ohos.apiversion` 报 **24**，那时装这个包就是 `9568297`；升到 7.0.0.111（API 26）后才装进去。
+
+查两边版本：
+
+```bash
+# 设备在哪个 API
+hdc -t <设备> shell param get const.ohos.apiversion
+hdc -t <设备> shell param get const.product.software.version   # 具体系统版本号
+
+# 包要求哪个 API（解压看 module.json；Windows 用 7z/资源管理器打开也行）
+unzip -p dsh-go-v4.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targetAPIVersion"'
+```
+
+想在更低的鸿蒙版本上跑，得用对应版本的 HarmonyOS SDK 和 oh-flutter 重新编整个包（`compileSdkVersion`、`targetAPIVersion` 一起降），改签名解决不了；本仓库没有做这件事，只发了 API 26 的包。
 
 ### 步骤
 
