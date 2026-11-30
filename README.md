@@ -19,6 +19,8 @@
 
 HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
 
+> `v4.1` 的安装包取自 `82cb762`；之后 `f378a18` 又补了「安全模式里没起来也要出卡片」那一条（见下面第 2 条），包内暂时没有它，重新出包时会同步更新上面的 sha256。
+
 签名（用 DevEco 自带的 `hap-sign-tool.jar`，把尖括号换成自己的证书、profile 和口令）：
 
 ```powershell
@@ -29,6 +31,42 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
   -inFile "dsh-go-v4.1-unsigned.hap" -outFile "dsh-go-v4.1-signed.hap" `
   -keystoreFile "<key>.p12" -keyPwd "<pwd>" -keystorePwd "<pwd>" -profileSigned "1"
 ```
+
+## 侧载安装
+
+### 需要的环境
+
+| 项 | 要求 |
+|---|---|
+| 设备 | HarmonyOS 7（API **26**）及以上；打开「开发者模式」，并开启 USB 调试或无线调试 |
+| 电脑 | Windows / macOS / Linux 都行，装 [DevEco Studio](https://developer.huawei.com/consumer/cn/deveco-studio/)（含 HarmonyOS SDK 26），里面自带 `hdc` 和 `hap-sign-tool.jar` |
+| 签名工具 | `<DevEco>/jbr/bin/java.exe` + `<HarmonyOS SDK>/toolchains/lib/hap-sign-tool.jar` |
+| 账号 | **华为开发者联盟账号**（已实名），在 [AppGallery Connect](https://developer.huawei.com/consumer/cn/service/josp/agc/index.html) 建一个应用，包名必须和包一致：`com.ztiehan.dshapp` |
+| 证书 | 调试证书：`.cer` + `.p12`（密钥库，带口令）+ `.p7b`（Profile）。Profile 决定了这个包能被哪些设备装 |
+| 磁盘 | 安装包约 117 MB；装完还要解运行时缓存，设备上建议留 1 GB 以上 |
+
+> **调试 Profile 只认登记过的机器。** 换设备或换账号，要在 AGC 里把新设备的 UDID 加进 Profile 并重新下载 `.p7b`，再用它重新签名；否则装的时候报 `9568329 verify signature failed`。包名也不能和 Profile 里的不一致。
+
+### 步骤
+
+1. 从 Releases 下未签名包 `dsh-go-v4.1-unsigned.hap`（或历史版本 `v4`）。
+2. 按上一节的命令签名，得到 `dsh-go-v4.1-signed.hap`。
+3. 连设备：无线调试用 `hdc tconn <ip>:<port>`（端口在设备的「无线调试」页），USB 直连不用；`hdc list targets` 能看到设备即可。
+4. 安装：`hdc -t <设备> install -r dsh-go-v4.1-signed.hap`
+5. 启动：`hdc -t <设备> shell aa start -a EntryAbility -b com.ztiehan.dshapp`
+6. 卸载：`hdc -t <设备> uninstall com.ztiehan.dshapp`
+
+从源码自己构建的话，也可以在 DevEco Studio 里登录华为账号、`File > Project Structure > Signing Configs` 用自动签名，然后直接 Run 到设备，不必手写上面的命令。
+
+### 常见报错
+
+| 报错 | 原因 / 处理 |
+|---|---|
+| `9568329 verify signature failed` | 包名和 Profile 不一致，或这台设备没登记进 Profile |
+| `9568297 older sdk version` | 设备低于 API 26（HarmonyOS 7），先升系统 |
+| `The device screen is locked during the application launch` | 启动时锁屏了；开发者模式下不能自动解锁，解锁屏幕再 `aa start` |
+| 装完打不开 / 闪退 | `hdc shell hilog -x` 看 `LastFatalMessage`；签名对但包和系统版本不匹配时也会这样 |
+| `hdc` 找不到设备 | 换线/换口，或 `hdc kill` 后重连；无线调试的端口每次开启都会变 |
 
 ## 改了什么
 
@@ -42,9 +80,9 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 
 - **现象**：App 被系统回收或强杀过一次后，再打开时恢复卡片常驻，盖住空闲界面。
 - **原因**：`boot.json` 留下 `kind=killed` + `causeUnknown` 的失败记录；自启动关闭时没有流程会清掉它，而旧规则是「有 failure 且引擎空闲」就出卡片。
-- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片。
+- **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片，安全模式里没起来的记录也照旧立即出（用户得看到「正常启动」那个入口）。
 
-合计 2 个文件、21 增 6 删。这两处在上游 `2068c27` → `85fb94a` 之间没有变化，所以补丁在 v4.1 上原样成立。
+改动落在 2 个源文件（28 增 6 删）加 1 个测试：上游 `app/test/engine/harmony_reset_test.dart` 断言过「一次就出卡片」的旧行为，已按新规则改成「第一次不出、第二次出」。这两处在上游 `2068c27` → `85fb94a` 之间没有变化，所以补丁在 v4.1 上原样成立。
 
 ## 安装包额外包含（上一版修复，源码在 `ohos-patches/`）
 

@@ -138,14 +138,18 @@ void main() {
       expect(failureOneLiner(androidKill), _zh.stateSafeKilled);
     });
 
-    for (final (strikes, held) in [(1, false), (2, true)]) {
-      testWidgets('$strikes in a row: the held line ${held ? 'shows' : 'doesn\'t'}', (tester) async {
+    for (final (strikes, shows, held) in [(1, false, false), (2, true, true)]) {
+      testWidgets('$strikes in a row: the card ${shows ? 'shows' : 'waits'}', (tester) async {
         await _pump(
           tester,
           const Scaffold(body: EngineFailureCard()),
           _Bridge(),
           status: RuntimeStatus(phase: RuntimePhase.error, failure: unclean, strikes: strikes, autoSafe: false),
         );
+        if (!shows) {
+          expect(find.text(_zh.harmonyFailureUnclean), findsNothing);
+          return;
+        }
         expect(find.text(_zh.harmonyFailureUnclean), findsOneWidget);
         expect(find.text(_zh.harmonyFailureHeld), held ? findsOneWidget : findsNothing);
         expect(find.text(_zh.commonRetry), findsOneWidget);
