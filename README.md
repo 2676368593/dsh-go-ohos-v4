@@ -49,7 +49,7 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 
 ### 系统版本 ≠ API level
 
-鸿蒙每个系统版本自带一个 **API level**（官方版本号括号里那个数字，比如 `6.0.0(20)`、`7.0.0(111)` 对应的 API 是 26）。HAP 的 `module.json` 把 `minAPIVersion` / `targetAPIVersion` 写死了，装到低于 `minAPIVersion` 的设备上会被系统直接拒，报 `9568297 older sdk version` —— 这时跟签名、包本身都没关系，就是系统太旧。
+鸿蒙每个系统版本自带一个 **API level**（官方写法是 `6.0.0(20)` 这种，括号里就是 API level）。HAP 的 `module.json` 把 `minAPIVersion` / `targetAPIVersion` 写死了，装到低于 `minAPIVersion` 的设备上会被系统直接拒，报 `9568297 older sdk version` —— 这时跟签名、包本身都没关系，就是系统太旧。
 
 | HarmonyOS | API level |
 |---|---|
