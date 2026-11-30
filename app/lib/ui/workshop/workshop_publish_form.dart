@@ -11,7 +11,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/attachments.dart' show formatBytes;
+import '../../state/import_file.dart';
 import '../../state/workshop_account_state.dart';
 import '../../state/workshop_auth_state.dart';
 import '../../state/workshop_publication.dart';
@@ -217,17 +217,10 @@ class _FileRowState extends ConsumerState<_FileRow> {
     setState(() => _busy = true);
     File? copy;
     try {
-      final picked = await FilePicker.pickFile();
-      if (picked == null || !mounted) return;
-      // Picks may be content URIs: bring it somewhere the unzipper can seek.
       copy = File('${(await getTemporaryDirectory()).path}/workshop-pick-${DateTime.now().microsecondsSinceEpoch}.zip');
-      final sink = copy.openWrite();
-      try {
-        await sink.addStream(picked.readAsByteStream());
-      } finally {
-        await sink.close();
-      }
-      final source = await stage(copy);
+      final picked = await copyPickedImportFile(target: copy, maxBytes: workshopArchiveBytes);
+      if (picked == null || !mounted) return;
+      final source = await stage(picked);
       if (mounted) widget.onPick(source);
     } on Object catch (error) {
       if (mounted) {

@@ -4,7 +4,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/appearance_state.dart';
 import '../../../state/artifacts.dart' show filesChannelProvider;
+import '../../../state/import_file.dart';
 import '../../../state/workshop_catalog_state.dart';
 import '../../../themes/theme_library.dart';
 import '../../common/app_sheet.dart';
@@ -26,18 +26,16 @@ export 'theme_studio_sheet.dart' show ThemeStudioSheet;
 
 final themePackPickerProvider = Provider<Future<File?> Function()>(
   (ref) => () async {
-    final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['zip']);
-    if (picked == null) return null;
     final temp = File(
       '${(await getTemporaryDirectory()).path}/theme-import-${DateTime.now().microsecondsSinceEpoch}.zip',
     );
-    final sink = temp.openWrite();
     try {
-      await sink.addStream(picked.readAsByteStream());
-    } finally {
-      await sink.close();
+      return await copyPickedImportFile(target: temp, allowedExtensions: const ['zip']);
+    } on ImportFileException catch (error) {
+      throw ThemeImportException(
+        error.problem == ImportFileProblem.tooLarge ? ThemeImportProblem.tooLarge : ThemeImportProblem.notAZip,
+      );
     }
-    return temp;
   },
 );
 

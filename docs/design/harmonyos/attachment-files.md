@@ -70,3 +70,21 @@ Ability/engine 退役也会重试并解除本地槽。Dart 保留成功数据或
 
 `EntryAbility` 应注册 `AttachmentFilesPlugin`；不需要额外系统权限或把外部 URI
 转换为公共磁盘路径。
+
+## 导入类入口（伙伴素材包 / 主题包 / 宠物 / 投稿的「从文件选择」）
+
+伙伴小屋的**导入素材包**、主题包的导入、宠物导入和创意工坊投稿的「从文件选择」也走同一个
+通道：`copyPickedImportFile`（`app/lib/state/import_file.dart`）。
+
+1. OH 分支用 `dsh/attachment-files` 的 `pick`（`limit` 1），由 ArkTS 在授权后复制到
+   `cacheDir`，Dart 只拿到私有路径；空列表按取消处理，不写错误提示。
+2. 预算是调用方给的：伙伴素材包按本地导入上限 400 MiB 传，但通道单件上限是
+   `FILE_BYTES` 200 MiB，因此按 200 MiB 请求；超出时通道回 `file_too_large`，Dart 映射成
+   「太大了」类文案，而不是「打不开」。
+3. 先复制到调用方自己的临时文件再解析（zip 解析要能 seek），解析完删除；原生缓存由通道在
+   `consume` 结束时释放，Dart 全程不持有 document URI。
+4. 其他平台保持 `FilePicker.pickFile()` 的原有行为，Android 不变。
+
+**不使用这条通道时**（直接 `FilePicker.pickFile()`）在 OH 上拿到的是 document URI，首次读取
+就失败，界面只会显示「这个文件打不开，可能不是素材包或已经损坏」——这就是修复前伙伴小屋在
+鸿蒙上导入素材包无效的原因，而不是素材包本身的问题。

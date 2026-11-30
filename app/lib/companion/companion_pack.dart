@@ -157,7 +157,9 @@ class CompanionRosterEntry {
   final File? cover;
 }
 
-const _maxBytes = 400 * 1024 * 1024;
+/// The unpacked size an imported pack may take (docs/live2d/README.md §2.1).
+const companionPackMaxBytes = 400 * 1024 * 1024;
+const _maxBytes = companionPackMaxBytes;
 const _maxFiles = 4000;
 const _dataExtensions = {'.json', '.moc3', '.png', '.jpg', '.jpeg', '.webp', '.wav', '.mp3', '.txt', '.md'};
 
