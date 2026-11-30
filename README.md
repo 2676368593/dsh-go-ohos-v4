@@ -11,7 +11,9 @@
 
 | 项 | 值 |
 |---|---|
-| 上游基线 | 上游 `85fb94a`（2026-11-29） |
+| 本仓库版本 | **v4.2**（2026-11-30）· 上一版 `v4.1` |
+| 应用版本 | 1.4.1（基于上游 `85fb94a`） |
+| 上游最新 | `v1.5.0`（`f1e8321`，2026-11-29）· 本仓库还没 rebase 过去 |
 | 应用包名 | `com.ztiehan.dshapp` |
 | 软件包 | [`dsh-go-v4.2-unsigned.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2) · 122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A` |
 | 历史版本 | [`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
