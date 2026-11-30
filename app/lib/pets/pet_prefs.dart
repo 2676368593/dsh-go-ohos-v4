@@ -166,6 +166,12 @@ class PetPrefsController extends Notifier<PetPrefs> {
     return const PetPrefs(packExplicit: false);
   }
 
+  // Some preference stores return whole numbers as int, even for double settings.
+  static double? _readDouble(SharedPreferences prefs, String key) => switch (prefs.get(key)) {
+    num value => value.toDouble(),
+    _ => null,
+  };
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -196,9 +202,9 @@ class PetPrefsController extends Notifier<PetPrefs> {
             : noPetId,
         packExplicit: explicit,
         size: PetSize.fromName(prefs.getString(keys.size)),
-        customHeight: _customHeight(_number(prefs, keys.customHeight)),
+        customHeight: _customHeight(_readDouble(prefs, keys.customHeight)),
         quiet: prefs.getBool(keys.quiet) ?? false,
-        position: (_number(prefs, keys.position) ?? PetPrefs.defaultPosition).clamp(0.0, 1.0),
+        position: (_readDouble(prefs, keys.position) ?? PetPrefs.defaultPosition).clamp(0.0, 1.0),
         hiddenUntil: hidden == null ? null : DateTime.fromMillisecondsSinceEpoch(hidden),
         overlayRenderer: PetOverlayRenderer.fromName(prefs.getString(keys.renderer)),
         floatZoom: zoom,
@@ -250,14 +256,6 @@ class PetPrefsController extends Notifier<PetPrefs> {
   Future<void> setCustomHeight(double dp) {
     final h = _customHeight(dp);
     return _save((s) => s.copyWith(customHeight: h), (p) => p.setDouble(keys.customHeight, h));
-  }
-
-  /// A stored integer reads as its value: an older write or another platform may
-  /// leave 30 where a double is expected, and a cast there fails the whole load
-  /// (which silently drops the chosen pet).
-  static double? _number(SharedPreferences prefs, String key) {
-    final value = prefs.get(key);
-    return value is num ? value.toDouble() : null;
   }
 
   static double _customHeight(double? dp) =>

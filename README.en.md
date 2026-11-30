@@ -1,6 +1,3 @@
-> **Modified build for HarmonyOS**: this repository is a fork of upstream [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) (AGPL-3.0), currently v4.2.
-> See **[README.md](README.md)** (Chinese) for the changes, tested devices and build notes.
-
 <p align="center">
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>
