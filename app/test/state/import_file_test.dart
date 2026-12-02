@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dsh_app/state/attachment_files_ohos.dart';
 import 'package:dsh_app/state/import_file.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -97,10 +98,39 @@ void main() {
   });
 
   test('other platforms keep asking file_picker, and ask for a target only once one is picked', () async {
+    final original = FilePickerPlatform.instance;
+    final picker = _CancellingPicker();
+    FilePickerPlatform.instance = picker;
+    addTearDown(() => FilePickerPlatform.instance = original);
+
     expect(await copyPickedImportFile(target: target, maxBytes: 1024, ohos: false), isNull);
 
-    expect(forkCalls, 1);
+    expect(picker.picks, 1);
     expect(calls, isEmpty);
     expect(targetAsked, 0, reason: 'a cancelled pick must not touch the temporary directory');
   });
+}
+
+/// Cancel in the system picker: `FilePicker.pickFile` goes through the platform
+/// interface, which the fork leaves unimplemented in tests.
+class _CancellingPicker extends FilePickerPlatform {
+  int picks = 0;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    picks++;
+    return null;
+  }
 }
