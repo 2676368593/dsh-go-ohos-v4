@@ -67,6 +67,12 @@ class MirroredSideInsets extends StatelessWidget {
     return EdgeInsets.fromLTRB(side, e.top, side, e.bottom);
   }
 
+  /// A cutout never reaches further than this in from the side. HarmonyOS has
+  /// been seen reporting one in physical pixels (on a 3× foldable, 660 of them
+  /// on a 744-wide landscape window — 220 dp of content gone from each side,
+  /// which leaves a phone shaped like a tablet with a sliver of layout).
+  static const cutoutMax = 48.0;
+
   /// How far a cutout reaches in from the side of a phone held on its side.
   /// HarmonyOS reports it only as a display feature, never in the padding.
   static double cutoutInset(MediaQueryData media) {
@@ -78,7 +84,7 @@ class MirroredSideInsets extends StatelessWidget {
       final bounds = feature.bounds;
       inset = math.max(inset, bounds.center.dx < width / 2 ? bounds.right : width - bounds.left);
     }
-    return inset;
+    return math.min(inset, cutoutMax);
   }
 
   @override
