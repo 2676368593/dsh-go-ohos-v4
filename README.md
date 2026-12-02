@@ -181,9 +181,9 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 机型 | 系统 | API | v6.1 实测 |
 |---|---|---|---|
 | HUAWEI MatePad 11.5"S（`TGR-W10`，`192.168.1.73:44939`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功（`install bundle successfully`）；`bm dump` 报 `versionName 1.6.1` / `versionCode 10601`；冷启动：系统启动页 → **鲸鱼动画**（截到座头鲸跃出水面那一帧）→ 图标 + `DSH Go` → **约 5.5 秒自动进首页，没有点屏幕**（1.6.1 的修复）；`设置 → 关于 DSH Go` 显示 `1.6.1 (10601)`；`hilog -x` 里没有 `LastFatalMessage` / FATAL；本机引擎仍是 `DSH 0.2.2-rc.1` + 「没有正常退出」，恢复卡片按第 1 条的阈值没有弹 |
-| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 本次**未重装**（设备没连上）；v4.2 上桌宠、卡片、引擎正常 |
+| HUAWEI Pura X View（`VOL-AL00`，`192.168.1.185:45127`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功（`versionName 1.6.1` / `versionCode 10601`）；冷启动同样**鲸鱼动画 → 约 5.5 秒自动进首页，没有点屏幕**（截到鲸尾 + 水珠那帧）；`hilog -x` 里没有 FATAL |
 
-冷启动截帧存在本机 `v61/tablet-v61b-launch-1..6.jpeg`（1.3 秒一帧）：第 1 帧是系统启动页，第 2 帧鲸鱼跃出，第 3 帧图标 + `DSH Go`，第 4 帧起已经是首页。
+冷启动截帧存在本机 `v61/`：平板 `tablet-v61b-launch-1..6.jpeg`、手机 `phone-v61b-launch-1..5.jpeg`（都是 1.3 秒一帧）。两台上第 1 帧是系统启动页，第 2 帧鲸鱼跃出，第 3 帧图标 + `DSH Go`，第 4 帧起已经是首页。
 
 > 上游 1.6.1 的 Release 只写了「自动测试里走过冷启动」；上面这几行是鸿蒙包在这台平板上的真机结果，也是本仓库这一版唯一新增的验证。
 
