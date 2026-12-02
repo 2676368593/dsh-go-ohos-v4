@@ -1,6 +1,6 @@
-# DSH Go · 鸿蒙侧构建 v5.1
+# DSH Go · 鸿蒙侧构建 v6.1
 
-本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.5.0** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
+本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.6.1** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
 
 ## 原作者与许可
 
@@ -11,17 +11,18 @@
 
 | 项 | 值 |
 |---|---|
-| 本仓库版本 | **v5.1**（2026-11-30）· 上一版 `v5.0` |
-| 应用版本 | **1.5.0**（上游 `v1.5.0` / `f1e8321`） |
-| 上游最新 | `v1.5.0` · 已跟上 |
+| 本仓库版本 | **v6.1**（2026-12-02）· 上一版 `v5.1` |
+| 应用版本 | **1.6.1**（上游 `v1.6.1` / `f990e069`） |
+| 上游最新 | `v1.6.1` · 已跟上 |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 软件包 | **未发布**（v5.1 只在本机构建并装机验证）：未签名 `122,439,387` 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`；调试证书签名 `122,524,940` 字节 · sha256 `09E71922EF70E6D0822694CEA18FC31DD18599A3BB709DE8CBA96027E4393BAE` |
-| 历史版本 | [`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
+| 软件包 | **未发布**（v6.1 只在本机构建并装机验证）：未签名 `124,869,821` 字节 · sha256 `0F3A9D94C85A86053F042A6E20E9D719A35C7595414660EDB1ECA6647DAB60B4`；调试证书签名 `124,955,746` 字节 · sha256 `0310DC850ED23CB2FD4B525C4653110076670E9627C2D13A8EF90E6000701544` |
+| 包内版本号 | `module.json` 里 `versionName 1.6.1` / `versionCode 10601`（v6.0 及更早沿用基线 v9 的 `1.4.0` / `1`，见下面第 4 条） |
+| 历史版本 | [`v5.1`](https://github.com/2676368593/dsh-go-ohos-v4)（1.5.0，未打 tag）：122,439,387 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`<br>[`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
 | 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
 
 HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
 
-> `v5.0` = 上游 1.5.0 的 Dart 产物 + `v9` 重编过的 ArkTS（`ets/modules.abc` / `ets/widgets.abc`）。1.5.0 没有改 `app/ohos/`，所以那份 abc 仍然适用。
+> `v6.1` = 上游 `1.6.1` 编出的 Dart 产物 + `v9` 重编过的 ArkTS（`ets/modules.abc` / `ets/widgets.abc`）+ 基线包里的原生库与引擎 runtime。1.5.0 → 1.6.1 上游没改 `app/ohos/`（最后一次改动是 11-26），所以那份 abc 仍然适用，不用重编。
 
 签名（用 DevEco 自带的 `hap-sign-tool.jar`，把尖括号换成自己的证书、profile 和口令）：
 
@@ -30,7 +31,7 @@ $java = "<DevEco>\jbr\bin\java.exe"
 $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 & $java -jar $jar sign-app -keyAlias "<alias>" -signAlg "SHA256withECDSA" -mode "localSign" `
   -appCertFile "<cert>.cer" -profileFile "<profile>.p7b" `
-  -inFile "dsh-go-v5.0-unsigned.hap" -outFile "dsh-go-v5.0-signed.hap" `
+  -inFile "dsh-go-v6.1-unsigned.hap" -outFile "dsh-go-v6.1-signed.hap" `
   -keystoreFile "<key>.p12" -keyPwd "<pwd>" -keystorePwd "<pwd>" -profileSigned "1"
 ```
 
@@ -45,7 +46,7 @@ $jar  = "<HarmonyOS SDK>\toolchains\lib\hap-sign-tool.jar"
 | 签名工具 | `<DevEco>/jbr/bin/java.exe` + `<HarmonyOS SDK>/toolchains/lib/hap-sign-tool.jar` |
 | 账号 | **华为开发者联盟账号**（已实名），在 [AppGallery Connect](https://developer.huawei.com/consumer/cn/service/josp/agc/index.html) 建一个应用，包名必须和包一致：`com.ztiehan.dshapp` |
 | 证书 | 调试证书：`.cer` + `.p12`（密钥库，带口令）+ `.p7b`（Profile）。Profile 决定了这个包能被哪些设备装 |
-| 磁盘 | 安装包约 117 MB；装完还要解运行时缓存，设备上建议留 1 GB 以上 |
+| 磁盘 | 安装包约 119 MB；装完还要解运行时缓存，设备上建议留 1 GB 以上 |
 
 > **调试 Profile 只认登记过的机器。** 换设备或换账号，要在 AGC 里把新设备的 UDID 加进 Profile 并重新下载 `.p7b`，再用它重新签名；否则装的时候报 `9568329 verify signature failed`。包名也不能和 Profile 里的不一致。
 
@@ -72,17 +73,17 @@ hdc -t <设备> shell param get const.ohos.apiversion
 hdc -t <设备> shell param get const.product.software.version   # 具体系统版本号
 
 # 包要求哪个 API（解压看 module.json；Windows 用 7z/资源管理器打开也行）
-unzip -p dsh-go-v5.0-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targetAPIVersion"'
+unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targetAPIVersion"'
 ```
 
 想在更低的鸿蒙版本上跑，得用对应版本的 HarmonyOS SDK 和 oh-flutter 重新编整个包（`compileSdkVersion`、`targetAPIVersion` 一起降），改签名解决不了；本仓库没有做这件事，只发了 API 26 的包。
 
 ### 步骤
 
-1. 从 Releases 下未签名包 `dsh-go-v5.0-unsigned.hap`（或历史版本 `v4.2` / `v4.1` / `v4`）。
-2. 按上一节的命令签名，得到 `dsh-go-v5.0-signed.hap`。
+1. 从本机构建的 `v6.1/` 取未签名包 `dsh-go-v6.1-unsigned.hap`（历史版本见 `v50/`、`v60/`）。
+2. 按上一节的命令签名，得到 `dsh-go-v6.1-signed.hap`。
 3. 连设备：无线调试用 `hdc tconn <ip>:<port>`（端口在设备的「无线调试」页），USB 直连不用；`hdc list targets` 能看到设备即可。
-4. 安装：`hdc -t <设备> install -r dsh-go-v5.0-signed.hap`
+4. 安装：`hdc -t <设备> install -r dsh-go-v6.1-signed.hap`
 5. 启动：`hdc -t <设备> shell aa start -a EntryAbility -b com.ztiehan.dshapp`
 6. 卸载：`hdc -t <设备> uninstall com.ztiehan.dshapp`
 
@@ -98,29 +99,43 @@ unzip -p dsh-go-v5.0-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 装完打不开 / 闪退 | `hdc shell hilog -x` 看 `LastFatalMessage`；签名对但包和系统版本不匹配时也会这样 |
 | `hdc` 找不到设备 | 换线/换口，或 `hdc kill` 后重连；无线调试的端口每次开启都会变 |
 
-## 跟上上游 1.5.0
+## 跟上上游 1.6.1
 
-上游 1.5.0 只发了 Android 包，鸿蒙包由这里用它的源码自己编。这一版上游带来的东西（完整文案见上游 `docs/changelog.md` 与 `v1.5.0` 的 Release）：
+上游 1.6.1 只发了 Android 包，鸿蒙包由这里用它的源码自己编。这一版跨了两个上游版本（我们上一版跟的是 1.5.0）：**1.6.0** 是满月纪念版，改动很大；**1.6.1** 只修了启动动画。完整文案见上游 `docs/changelog.md` 与 `v1.6.0` / `v1.6.1` 的 Release。
+
+### 1.6.0（11-30）
 
 **新功能**
 
-- **右侧栏信息页重做**：标题（点它重命名）、用时、步骤、改动文件、`tokens/秒`、上下文占用在最上面，数字点进对话详情对应页签；下面依次是工作区、模型、思考深度、权限、计划模式、Agent 预设、主机、DSH 版本（前四项可直接改）；按需出现进度、后台任务、子代理。对话详情有后台任务时多一个「后台」页签，顶栏状态行会写出还在跑的后台任务数。
-- **追踪工作区的 PR**：工作区是 GitHub 仓库且当前分支有 PR 时，信息页多一行：编号、CI 通过几项、评审结论、圆点状态；点开能在 GitHub 打开；开着的 PR 列出每项检查（最多 100）、评审和能否合并。侧栏开着自动刷新，每轮结束立刻再查。公开仓库免登录，私有仓库可在这行登录（需要 `repo` 权限，令牌只存本机、只发给 GitHub）。
-- **小屋里看聊天记录**：半屏或全屏展开，她不离场；完整模式下按聊天页样式显示 Markdown、图片和交互组件，回合留下的文件能直接打开；可按图片/文件、看屏吐槽筛选，也能搜索。
-- **看屏吐槽说完整**：App 外看屏陪伴时，悬浮气泡显示完整吐槽，点开就是她说这句的那段对话，能接着回。
-- **插件市场风险提示**：第一次进插件市场先说明第三方插件风险，确认后再进。
-
-**改进**
-
-- **跨屏选字**：长按选中后可上下滚动，手柄拖到边缘继续滚动，长段落能一次选完；选区和手柄换成玻璃质感。
-- **内存和存储**：内存紧张时释放机器人头像的静帧缓存，离开图片预览后放掉整图解码；首次安装和更新引擎时运行时里整页的零不再占磁盘；朗读少一份整句拷贝。
+- **满月纪念**：更新后弹一次感谢和求 Star 的小卡片（只弹一次，12 月 14 日后不再出现）。
+- **声音与触感**：震动和界面音效重做，发送、回复完成、等你确认、提问、出错、开关、长按、删除各有自己的震动节奏和提示音，回复输出时有轻微的纹理震动；跟随系统的触摸反馈和静音设置。设置 → 界面 → 声音与触感 可以分别关掉。
+- **小鲸鱼启动动画**：默认启动画面换成约 4 秒的小动画（鲸尾跳水、座头鲸跃出喷水、DSH Go 从水面冒出），轻点屏幕随时跳过；开了「减少动画」时只显示静止图标。
+- **视频壁纸，启动视频带声音**：可选 30 MB 以内的 MP4 当壁纸（鸿蒙暂不支持），循环播放、默认静音、后台暂停；自定义启动视频可以打开「播放声音」。
+- **从本地导入插件**：Android 上可以选 `npm pack` 打出来的 `.tgz` 插件包安装。
 
 **修复**
 
-- **立即发送**：排队消息点「立即发送」会等主机真正空闲再发。
-- **权限面板**：本机非安全模式下，新对话权限默认值显示正确，「设回工作区权限」按钮回来。
-- **桌宠设置**：冷启动后保留自定义的宠物大小和位置。
-- **看屏吐槽的记录**：吐槽记在她说话时的那段对话里；悬浮聊天框历史晚到时不会冲掉刚发的话。
+- **侧栏 PR 行认对分支**：查 upstream、origin 和推送远端，开着的 PR 优先；状态换成小图标，检查默认只列没通过的。
+- **鸿蒙**：修复图像编解码库的构建配方（`runtime/ohos/image/` 的 `CMakeLists.txt` / `verify-build.py` 与配套文档；只是构建配方，编译产物本身不进本包，见下面的「安装包额外包含」）。
+
+### 1.6.1（12-01）
+
+**修复**
+
+- **启动动画播完自己进入 App**：1.6.0 的启动动画播完后会停在最后一帧，要点一下屏幕才进去；现在播完就自动进入。设了视频壁纸也一样，开屏期间壁纸视频不播放、不出声，进入 App 后再开始播。
+
+上游对这一版的说明是「用完整的 App 在自动测试里走过冷启动，尚未在真机上验证」——本仓库在 MatePad 上补了这次真机验证，见下面的「测试机型」。
+
+### 鸿蒙上能用 / 不能用
+
+| 1.6.x 的东西 | 鸿蒙上 |
+|---|---|
+| 鲸鱼启动动画、1.6.1 播完自动进入 | **能用**，且已在平板上真机验证 |
+| 满月纪念卡片 | 能用（Dart 侧） |
+| 声音与触感 | **只有震动，没有提示音**：鸿蒙没有 `dsh/feel` 原生通道（`app/android/.../feel/FeelPlugin.kt`、`app/ios/Runner/FeelChannel.swift` 都是各自平台的），`app/lib/feel/feel.dart` 走的是 Flutter 自带的 `HapticFeedback` 兜底 |
+| 视频壁纸 | **不支持**（上游 1.6.0 的说明里就写了「鸿蒙暂不支持」） |
+| 从本地导入插件（`.tgz`） | 仅 Android |
+| 侧栏 PR 行 | 能用（Dart 侧，1.5.0 带进来的） |
 
 ## 我们在上游之上做的
 
@@ -130,13 +145,25 @@ unzip -p dsh-go-v5.0-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 - **原因**：`boot.json` 留下 `kind=killed` + `causeUnknown` 的失败记录；自启动关闭时没有流程会清掉它，而旧规则是「有 failure 且引擎空闲」就出卡片。
 - **改动**：这类一次性的不干净退出要连续两次（`strikes >= 2`）才出卡片，阈值与 `EngineControl.shouldAutoStart` 一致；`launchFailed`、`crashedEarly` 等真实启动失败仍立即出卡片，安全模式里没起来的记录也照旧立即出（用户得看到「正常启动」那个入口）。上游 `app/test/engine/harmony_reset_test.dart` 断言过「一次就出卡片」，已按新规则改成「第一次不出、第二次出」。
 
-### 2. 扫码 / 语音 / 分享 在鸿蒙 7 上不可用 · 重编 ArkTS（源码不动）
+### 2. 伙伴 / 主题 / 宠物 / 投稿的导入走 `dsh/attachment-files`
+
+- **现象**：鸿蒙上在伙伴小屋、主题、宠物、创意工坊投稿里挑 zip，选完就打不开，导入直接失败。
+- **原因**：这几处自己调 `FilePicker.pickFile()`，而鸿蒙侧的 file_picker fork 交回来的是 document URI（`file://docs/...`），不是能直接读的绝对路径；聊天的附件早就改走 `dsh/attachment-files` 通道了，导入没跟上。
+- **改动**：新增 `app/lib/state/import_file.dart`（`copyPickedImportFile`），鸿蒙上经 `OhosAttachmentFiles` 通道把选中文件复制到调用方给的临时路径，再交给各自的校验器；Android / iOS 仍走 file_picker。四种导入的错误文案保持不变（太大 / 打不开），单次读取上限按通道的 200 MB / 400 MB 夹住。
+
+### 3. 扫码 / 语音 / 分享 在鸿蒙 7 上不可用 · 重编 ArkTS（源码不动）
 
 - **现象**：远程主机里点「扫码」只有一句「二维码识别器不可用」，语音和分享也跟着废掉。
 - **原因**：HAP 内 `ets/modules.abc` 里 HMS kit 的模块请求是老写法 `@hms.core.scan.scanBarcode`（点号），HarmonyOS 7 运行时按 `@hms:core.scan.scanBarcode`（冒号，和 `@ohos:file.fs` 同一种形态）注册，于是加载即 `ReferenceError`，被 `loadScanKit()` 的 catch 吞掉。
 - **改动**：用 HarmonyOS 7 的 SDK 重编 ArkTS，只换 `ets/modules.abc` / `ets/widgets.abc`；重打 HAP 时保留原条目的 `compress_type`（`runtime.zip` 与 `*.abc` 必须 STORED）。源码一行没改，所以 `@kit.ScanKit` 之类的写法调整是无效的。
 
 为什么这一个字符会波及语音、分享，以及排查用的对照实验，单独记在 [ohos-hms-record.md](ohos-hms-record.md)。
+
+### 4. HAP 的 `module.json` 版本号（v6.1 起）
+
+- **现象**：装上后系统「应用信息」里一直显示 **1.4.0**，跟 App 内的「关于」不一致（App 内显示的是 Dart 侧的 `AppInfo.version`）。
+- **原因**：基线 HAP 来自 `v9`，它那份 `module.json` 是 1.4.0 编的；换 Dart 产物只换 `libapp.so` 和 `flutter_assets`，不会动清单。
+- **改动**：v6.1 起在签名前把 `module.json` 的 `app.versionName` / `app.versionCode` 改成 `1.6.1` / `10601`（`tooling/ohos/patch-hap-manifest.py`）。装上后系统与应用内一致；`minAPIVersion` / `targetAPIVersion` 仍是 26，不受影响。
 
 > 桌宠冷启动那条**不在**这里：上游 1.5.0 已经自己修好（`app/lib/pets/pet_prefs.dart` 的 `_readDouble`），本仓库撤掉了自己那份补丁，用上游的实现。
 
@@ -151,20 +178,21 @@ unzip -p dsh-go-v5.0-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 ## 测试机型
 
-| 机型 | 系统 | API | v5.0 实测 |
+| 机型 | 系统 | API | v6.1 实测 |
 |---|---|---|---|
-| HUAWEI MatePad 11.5"S（`TGR-W10`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功；1.5.0 新版**右侧栏「信息」**正常打开（标题/用时/步骤/改动文件/tokens 每秒/上下文，工作区、模型、思考深度、权限、计划模式、Agent 预设、主机、版本都在）；`boot.json` 为 `strikes:1` + `killed`/原因未知但界面无恢复卡片；自定义桌宠正常；引擎 `engineRun` |
-| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 本版**未重装**（设备当时没连上）；上一版 v4.2 上桌宠、卡片、引擎正常 |
+| HUAWEI MatePad 11.5"S（`TGR-W10`，`192.168.1.73:44939`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功（`install bundle successfully`）；`bm dump` 报 `versionName 1.6.1` / `versionCode 10601`；冷启动：系统启动页 → **鲸鱼动画**（截到座头鲸跃出水面那一帧）→ 图标 + `DSH Go` → **约 5.5 秒自动进首页，没有点屏幕**（1.6.1 的修复）；`设置 → 关于 DSH Go` 显示 `1.6.1 (10601)`；`hilog -x` 里没有 `LastFatalMessage` / FATAL；本机引擎仍是 `DSH 0.2.2-rc.1` + 「没有正常退出」，恢复卡片按第 1 条的阈值没有弹 |
+| HUAWEI Pura X View（`VOL-AL00`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 本次**未重装**（设备没连上）；v4.2 上桌宠、卡片、引擎正常 |
 
-扫码 / 语音 / 分享的修复与 v4.2 用的是同一份 ArkTS（1.5.0 没改 `app/ohos/`），v4.2 已在平板上实测能拉起系统扫码页；v5.0 只换了 Dart 侧产物，未单独复测。
+冷启动截帧存在本机 `v61/tablet-v61b-launch-1..6.jpeg`（1.3 秒一帧）：第 1 帧是系统启动页，第 2 帧鲸鱼跃出，第 3 帧图标 + `DSH Go`，第 4 帧起已经是首页。
 
-上表实测装的是这份**未签名包 + 本机调试证书**签出来的版本；签名只往包里加签名块，不改变包内代码。
+> 上游 1.6.1 的 Release 只写了「自动测试里走过冷启动」；上面这几行是鸿蒙包在这台平板上的真机结果，也是本仓库这一版唯一新增的验证。
 
 ## 分支
 
 | 分支 | 内容 |
 |---|---|
-| `main` | v5.0：上游 `1.5.0`（`f1e8321`）+ 上面两处修改 |
+| `main` | v6.1：上游 `1.6.1`（`f990e069`）+ 上面四处改动 |
+| `ohos/1.6.1` | 本次跟随上游的分支（`03da7f9`，Dart AOT 由它跑出来的 `ohos-aot-03da7f9…` 编出）；确认后合进 `main` |
 | `wip/notify-pet` | 通知栏宠物实验（常驻工作状态通知带宠物图、完成通知），**未验证**：打包后启动崩溃，勿用于日常 |
 
 ## 构建与继续开发
@@ -174,6 +202,7 @@ git clone --depth 1 https://github.com/2676368593/dsh-go-ohos-v4
 cd dsh-go-ohos-v4
 ```
 
-- 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
-- 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v5.0 就是这么做的：整体换成上游 `f1e8321` 的树，再套这两处修改）。
+- 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 或 `ohos/**` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
+- 换包：把 `ohos-aot` 解压后，用 `python3 tooling/ohos/repack-aot.py <ohos-aot 目录> <基线.hap> <out.hap>` 换进基线 HAP（只换 `libs/arm64-v8a/libapp.so` 与 `resources/rawfile/flutter_assets/**`，`flutter_assets` 整目录同步，1.6.0 新加的声音与鲸鱼素材会一并进包），再 `python3 tooling/ohos/patch-hap-manifest.py <in.hap> <out.hap> 1.6.1 10601` 改清单版本，最后签名。
+- 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v6.1 就是这么做的：整体换成上游 `f990e069` 的树，再套回上面那几处修改）。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
