@@ -75,6 +75,11 @@ class MirroredSideInsets extends StatelessWidget {
 
   /// How far a cutout reaches in from the side of a phone held on its side.
   /// HarmonyOS reports it only as a display feature, never in the padding.
+  ///
+  /// Only a cutout that reaches the window's edge takes anything from it. The
+  /// hole keeps the coordinates it had upright (on a Pura X View: 208..231 dp
+  /// across a 744-wide window), so a rule that reads any cutout as a side
+  /// obstruction measures 220 dp of the glass beside it as well.
   static double cutoutInset(MediaQueryData media) {
     final width = media.size.width;
     if (width <= media.size.height) return 0;
@@ -82,6 +87,7 @@ class MirroredSideInsets extends StatelessWidget {
     for (final feature in media.displayFeatures) {
       if (feature.type != DisplayFeatureType.cutout) continue;
       final bounds = feature.bounds;
+      if (bounds.left > 0 && bounds.right < width) continue;
       inset = math.max(inset, bounds.center.dx < width / 2 ? bounds.right : width - bounds.left);
     }
     return math.min(inset, cutoutMax);
