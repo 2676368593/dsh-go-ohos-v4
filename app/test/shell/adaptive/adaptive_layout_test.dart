@@ -250,9 +250,10 @@ void main() {
       expect(layout.windowClass, WindowClass.expanded);
       expect(layout.left, LeftPane.rail);
       expect(layout.sidebarWidth, AdaptiveMetrics.narrowSidebarWidth);
-      expect(layout.panelWidth, AdaptiveMetrics.narrowPanelMin);
+      // 744 × 0.3 rounded to the 4dp grid, kept between 200 and 320.
+      expect(layout.panelWidth, 224);
       expect(layout.panelShown, isTrue);
-      expect(layout.chatRect.width, 744 - 68 - AdaptiveMetrics.narrowPanelMin);
+      expect(layout.chatRect.width, 744 - 68 - 224);
       expect(layout.chatRect.width, greaterThanOrEqualTo(AdaptiveMetrics.narrowChatMin));
       expect(layout.detail, DetailPresentation.panel);
     });

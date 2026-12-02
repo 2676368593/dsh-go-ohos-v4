@@ -104,11 +104,11 @@ abstract final class AdaptiveMetrics {
   /// A phone on its side in the three-column mode (the person asked for the
   /// tablet's columns on a window that is wide but short): the same frame with
   /// narrower columns, because 320 + 400 + 320 does not fit 744.
-  static const narrowSidebarWidth = 300.0;
-  static const narrowChatMin = 360.0;
-  static const narrowChatComfort = 400.0;
-  static const narrowPanelMin = 240.0;
-  static const narrowPanelMax = 340.0;
+  static const narrowSidebarWidth = 280.0;
+  static const narrowChatMin = 320.0;
+  static const narrowChatComfort = 360.0;
+  static const narrowPanelMin = 200.0;
+  static const narrowPanelMax = 320.0;
 
   /// Where the three-column mode starts matching: anything narrower is a
   /// phone held upright, and its columns would each be a sliver.
