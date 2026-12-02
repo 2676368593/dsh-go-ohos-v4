@@ -15,7 +15,7 @@
 | 应用版本 | **1.6.1**（上游 `v1.6.1` / `f990e069`） |
 | 上游最新 | `v1.6.1` · 已跟上 |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 软件包 | **未发布**（v6.1 只在本机构建并装机验证）：未签名 `124,869,821` 字节 · sha256 `0F3A9D94C85A86053F042A6E20E9D719A35C7595414660EDB1ECA6647DAB60B4`；调试证书签名 `124,955,746` 字节 · sha256 `0310DC850ED23CB2FD4B525C4653110076670E9627C2D13A8EF90E6000701544` |
+| 软件包 | **已发 Release**：[`v6.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v6.1) 里的 `dsh-go-v6.1-unsigned.hap` · `124,861,990` 字节 · sha256 `6A83078E53423FFFEF39A483E4C29A0DBC7F66B5965261507266874C9C5A74CF`（本机调试证书签名版 `124,947,554` 字节 · sha256 `83C49887FD0AD2711418CE7CE5FE12B074E133384C4EC2D53CD99BA61B4D8F39`） |
 | 包内版本号 | `module.json` 里 `versionName 1.6.1` / `versionCode 10601`（v6.0 及更早沿用基线 v9 的 `1.4.0` / `1`，见下面第 4 条） |
 | 历史版本 | [`v5.1`](https://github.com/2676368593/dsh-go-ohos-v4)（1.5.0，未打 tag）：122,439,387 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`<br>[`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
 | 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
@@ -150,6 +150,7 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 - **现象**：鸿蒙上在伙伴小屋、主题、宠物、创意工坊投稿里挑 zip，选完就打不开，导入直接失败。
 - **原因**：这几处自己调 `FilePicker.pickFile()`，而鸿蒙侧的 file_picker fork 交回来的是 document URI（`file://docs/...`），不是能直接读的绝对路径；聊天的附件早就改走 `dsh/attachment-files` 通道了，导入没跟上。
 - **改动**：新增 `app/lib/state/import_file.dart`（`copyPickedImportFile`），鸿蒙上经 `OhosAttachmentFiles` 通道把选中文件复制到调用方给的临时路径，再交给各自的校验器；Android / iOS 仍走 file_picker。四种导入的错误文案保持不变（太大 / 打不开），单次读取上限按通道的 200 MB / 400 MB 夹住。
+- **投稿那条的细节（v6.1 修）**：通道要先给出目标路径，所以临时文件在挑文件之前就分配好了；原来 `workshop_publish_form.dart` 的 catch 用 `copy == null` 判断「还没拿到文件」，于是**选文件失败会被当成压缩包损坏**报出来。现在用 `fileInHand` 记录文件是否真的到手：选择器打不开仍报「没能读写手机上的文件。」，`stage()` 失败照旧按 `WorkshopException` 的 code 报。上游 `app/test/ui/workshop/workshop_publish_test.dart` 里「ZIP picker is usable while sources load and can be retried after a picker error」断言的就是这件事（第一版打包时 CI 的 Flutter 1 分片就是在这里红的）。
 
 ### 3. 扫码 / 语音 / 分享 在鸿蒙 7 上不可用 · 重编 ArkTS（源码不动）
 
@@ -192,7 +193,7 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 分支 | 内容 |
 |---|---|
 | `main` | v6.1：上游 `1.6.1`（`f990e069`）+ 上面四处改动 |
-| `ohos/1.6.1` | 本次跟随上游的分支（`03da7f9`，Dart AOT 由它跑出来的 `ohos-aot-03da7f9…` 编出）；确认后合进 `main` |
+| `ohos/1.6.1` | 跟随上游时的工作分支（`03da7f9`）；内容已快进合进 `main`，可删 |
 | `wip/notify-pet` | 通知栏宠物实验（常驻工作状态通知带宠物图、完成通知），**未验证**：打包后启动崩溃，勿用于日常 |
 
 ## 构建与继续开发
@@ -204,5 +205,6 @@ cd dsh-go-ohos-v4
 
 - 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 或 `ohos/**` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
 - 换包：把 `ohos-aot` 解压后，用 `python3 tooling/ohos/repack-aot.py <ohos-aot 目录> <基线.hap> <out.hap>` 换进基线 HAP（只换 `libs/arm64-v8a/libapp.so` 与 `resources/rawfile/flutter_assets/**`，`flutter_assets` 整目录同步，1.6.0 新加的声音与鲸鱼素材会一并进包），再 `python3 tooling/ohos/patch-hap-manifest.py <in.hap> <out.hap> 1.6.1 10601` 改清单版本，最后签名。
+- 发出去的 v6.1 包用的是 `main` 上 `a1ed03fa` 编出的 Dart 产物（artifact `ohos-aot-a1ed03fa…`）：`03da7f9` 的第一版被 CI 的 Flutter 1 分片拦下（就是上面第 3 节的投稿选文件那条），修完重编重发，两台测试机装的都是重编后的包。
 - 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v6.1 就是这么做的：整体换成上游 `f990e069` 的树，再套回上面那几处修改）。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
