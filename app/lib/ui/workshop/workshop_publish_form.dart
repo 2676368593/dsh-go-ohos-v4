@@ -216,21 +216,21 @@ class _FileRowState extends ConsumerState<_FileRow> {
     final l10n = context.l10n;
     setState(() => _busy = true);
     File? copy;
-    // Whether the pick got as far as a file we hold: only then does a failure describe the
-    // archive itself, otherwise the picker never handed one over (workshopErrorStorage).
-    var fileInHand = false;
     try {
-      copy = File('${(await getTemporaryDirectory()).path}/workshop-pick-${DateTime.now().microsecondsSinceEpoch}.zip');
-      final picked = await copyPickedImportFile(target: copy, maxBytes: workshopArchiveBytes);
+      // 鸿蒙通道要先有目标路径，别的平台挑到文件才需要临时目录（见 copyPickedImportFile）。
+      final picked = await copyPickedImportFile(
+        target: () async =>
+            copy = File('${(await getTemporaryDirectory()).path}/workshop-pick-${DateTime.now().microsecondsSinceEpoch}.zip'),
+        maxBytes: workshopArchiveBytes,
+      );
       if (picked == null || !mounted) return;
-      fileInHand = true;
       final source = await stage(picked);
       if (mounted) widget.onPick(source);
     } on Object catch (error) {
       if (mounted) {
         showBriefNotice(
           context,
-          fileInHand ? workshopErrorLine(l10n, workshopLocalError(error).code) : l10n.workshopErrorStorage,
+          copy == null ? l10n.workshopErrorStorage : workshopErrorLine(l10n, workshopLocalError(error).code),
         );
       }
     } finally {

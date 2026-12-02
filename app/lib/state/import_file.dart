@@ -43,23 +43,26 @@ const _ohosImageBytes = 20 * 1024 * 1024;
 /// contents, which is what an unfiltered pick would do anyway.
 const importPickMaxBytes = 200 * 1024 * 1024;
 
-/// Copies the file the person picks into [target] and returns it; null when
-/// they cancelled.
+/// Copies the file the person picks into the file [target] makes and returns it; null
+/// when they cancelled.
 ///
-/// [target] comes from the caller, so its cleanup stays with the caller's own
-/// claim/finally, and [maxBytes] is that importer's own ceiling.
+/// [target] is a function, not a File, so the two paths keep their natural order: on
+/// Android and iOS the picker runs first and the temporary directory is only touched once
+/// a file was really handed over (nothing to clean up, and a picker failure costs no
+/// directory lookup); on HarmonyOS the channel needs somewhere to copy to, so [target] is
+/// asked for a path first. [maxBytes] is the caller's own ceiling.
 ///
-/// HarmonyOS reads through `dsh/attachment-files` instead of file_picker: the
-/// pinned fork hands back a document URI, which is not a path a reader can open
-/// (docs/design/harmonyos/attachment-files.md). Chat attachments already take
-/// that channel; imports used to ask the fork directly, so on a phone the pick
-/// arrived as an unreadable URI and every import failed at the first read.
+/// HarmonyOS reads through `dsh/attachment-files` instead of file_picker: the pinned fork
+/// hands back a document URI, which is not a path a reader can open
+/// (docs/design/harmonyos/attachment-files.md). Chat attachments already take that
+/// channel; imports used to ask the fork directly, so on a phone the pick arrived as an
+/// unreadable URI and every import failed at the first read.
 ///
-/// [allowedExtensions] narrows the system picker where it can be narrowed; the
-/// channel only offers whole files, so its result is validated by the importer
-/// itself, exactly as an unfiltered pick would be.
+/// [allowedExtensions] narrows the system picker where it can be narrowed; the channel
+/// only offers whole files, so its result is validated by the importer itself, exactly as
+/// an unfiltered pick would be.
 Future<File?> copyPickedImportFile({
-  required File target,
+  required Future<File> Function() target,
   int maxBytes = importPickMaxBytes,
   bool? ohos,
   List<String>? allowedExtensions,
@@ -70,14 +73,16 @@ Future<File?> copyPickedImportFile({
         ? await FilePicker.pickFile()
         : await FilePicker.pickFile(type: FileType.custom, allowedExtensions: allowedExtensions);
     if (picked == null) return null;
-    final sink = target.openWrite();
+    final file = await target();
+    final sink = file.openWrite();
     try {
       await sink.addStream(picked.readAsByteStream());
     } finally {
       await sink.close();
     }
-    return target;
+    return file;
   }
+  final file = await target();
   return const OhosAttachmentFiles().consume<File?>(
     limit: 1,
     maxFileBytes: math.min(maxBytes, importPickMaxBytes),
@@ -94,13 +99,13 @@ Future<File?> copyPickedImportFile({
           problem,
         );
       }
-      final sink = target.openWrite();
+      final sink = file.openWrite();
       try {
         await sink.addStream(entries.first.readAsByteStream());
       } finally {
         await sink.close();
       }
-      return target;
+      return file;
     },
   );
 }

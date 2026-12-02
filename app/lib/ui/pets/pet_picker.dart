@@ -38,11 +38,10 @@ Map<String, String> get petNames => {
 /// Picks a pack zip: a file the importer can read. Null when cancelled.
 final petPackPickerProvider = Provider<Future<File?> Function()>(
   (ref) => () async {
-    final temp = File(
-      '${(await getTemporaryDirectory()).path}/pet-import-${DateTime.now().microsecondsSinceEpoch}.zip',
-    );
     try {
-      return await copyPickedImportFile(target: temp);
+      return await copyPickedImportFile(
+        target: () async => File('${(await getTemporaryDirectory()).path}/pet-import-${DateTime.now().microsecondsSinceEpoch}.zip'),
+      );
     } on ImportFileException catch (error) {
       throw PetImportException(
         error.problem == ImportFileProblem.tooLarge ? PetImportProblem.tooLarge : PetImportProblem.notAZip,

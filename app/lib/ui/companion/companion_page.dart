@@ -2884,11 +2884,13 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   /// A pack the person picks.
   Future<void> _import() => _installFrom((claim) async {
     // Picks may be content URIs: bring it somewhere the unzipper can seek.
-    final temp = claim(
-      '${(await getTemporaryDirectory()).path}/companion-import-${DateTime.now().microsecondsSinceEpoch}.zip',
-    );
     try {
-      return await copyPickedImportFile(target: temp, maxBytes: companionPackMaxBytes);
+      return await copyPickedImportFile(
+        target: () async => claim(
+          '${(await getTemporaryDirectory()).path}/companion-import-${DateTime.now().microsecondsSinceEpoch}.zip',
+        ),
+        maxBytes: companionPackMaxBytes,
+      );
     } on ImportFileException catch (error) {
       throw CompanionPackException(
         error.problem == ImportFileProblem.tooLarge

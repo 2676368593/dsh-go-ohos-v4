@@ -26,11 +26,12 @@ export 'theme_studio_sheet.dart' show ThemeStudioSheet;
 
 final themePackPickerProvider = Provider<Future<File?> Function()>(
   (ref) => () async {
-    final temp = File(
-      '${(await getTemporaryDirectory()).path}/theme-import-${DateTime.now().microsecondsSinceEpoch}.zip',
-    );
     try {
-      return await copyPickedImportFile(target: temp, allowedExtensions: const ['zip']);
+      return await copyPickedImportFile(
+        target: () async =>
+            File('${(await getTemporaryDirectory()).path}/theme-import-${DateTime.now().microsecondsSinceEpoch}.zip'),
+        allowedExtensions: const ['zip'],
+      );
     } on ImportFileException catch (error) {
       throw ThemeImportException(
         error.problem == ImportFileProblem.tooLarge ? ThemeImportProblem.tooLarge : ThemeImportProblem.notAZip,
