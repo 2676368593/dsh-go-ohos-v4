@@ -10711,13 +10711,13 @@ class L10nZh extends L10n {
   String get hubSettingsWebPhoneLayoutHint => '为手机屏幕重排网页版';
 
   @override
-  String get hubThreeColumns => '三栏布局';
+  String get hubThreeColumns => '横屏侧栏';
 
   @override
   String get hubLayout => '布局';
 
   @override
-  String get hubThreeColumnsHint => '屏幕横过来够宽时，像平板一样把会话列表、对话和信息栏并排显示，而不是单栏的手机布局。';
+  String get hubThreeColumnsHint => '屏幕横过来够宽时，像平板一样常驻显示会话列表，内容居中，而不是单栏的手机布局。';
 
   @override
   String get hubSettingsEngineExtensions => '引擎与扩展';

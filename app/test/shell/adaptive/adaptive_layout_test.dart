@@ -234,28 +234,27 @@ void main() {
     expect(_resolve(1280), isNot(_resolve(1280, panelOpen: false)));
   });
 
-  group('three columns asked for on a phone on its side', () {
-    AdaptiveLayout forced(Size window, {bool session = true, bool sidebarOpen = true, bool panelOpen = true}) =>
-        AdaptiveLayout.resolve(
-          window: window,
-          hasSession: session,
-          sidebarOpen: sidebarOpen,
-          panelOpen: panelOpen,
-          threeColumns: true,
-        );
+  group('the landscape list asked for on a phone on its side', () {
+    AdaptiveLayout forced(Size window, {bool session = true, bool sidebarOpen = true}) => AdaptiveLayout.resolve(
+      window: window,
+      hasSession: session,
+      sidebarOpen: sidebarOpen,
+      threeColumns: true,
+    );
 
-    test('744x440 gets the tablet frame in the narrower widths', () {
+    test('744x440 gets the tablet list beside the chat, and no panel column', () {
       final layout = forced(const Size(744, 440));
       expect(layout.isExpanded, isTrue);
       expect(layout.windowClass, WindowClass.expanded);
-      expect(layout.left, LeftPane.rail);
+      expect(layout.left, LeftPane.sidebar);
       expect(layout.sidebarWidth, AdaptiveMetrics.narrowSidebarWidth);
-      // 744 × 0.3 rounded to the 4dp grid, kept between 200 and 320.
-      expect(layout.panelWidth, 224);
-      expect(layout.panelShown, isTrue);
-      expect(layout.chatRect.width, 744 - 68 - 224);
+      expect(layout.panelShown, isFalse);
+      expect(layout.panelAvailable, isFalse);
+      expect(layout.chatRect.left, AdaptiveMetrics.narrowSidebarWidth);
+      expect(layout.chatRect.width, 744 - AdaptiveMetrics.narrowSidebarWidth);
       expect(layout.chatRect.width, greaterThanOrEqualTo(AdaptiveMetrics.narrowChatMin));
-      expect(layout.detail, DetailPresentation.panel);
+      // At this size 对话详情 is the sheet: there is no panel column.
+      expect(layout.detail, DetailPresentation.sheet);
     });
 
     test('without the choice the same window is one column', () {
@@ -272,19 +271,27 @@ void main() {
       expect(layout.detail, DetailPresentation.page);
     });
 
+    test('a list the chat cannot live beside folds back into the rail', () {
+      final layout = forced(const Size(600, 400));
+      expect(layout.isExpanded, isTrue);
+      expect(layout.left, LeftPane.sidebar);
+      // 48dp of navigation bar leaves the chat under its 320: the rail instead.
+      final tight = AdaptiveLayout.resolve(
+        window: const Size(600, 400),
+        padding: const EdgeInsets.only(right: 48),
+        hasSession: true,
+        threeColumns: true,
+      );
+      expect(tight.sidebarFits, isFalse);
+      expect(tight.left, LeftPane.rail);
+    });
+
     test('a wide window is unchanged by the choice', () {
       final honest = _resolve(1280);
       final chosen = forced(const Size(1280, 800));
       expect(chosen.sidebarWidth, AdaptiveMetrics.sidebarWidth);
       expect(chosen.panelWidth, honest.panelWidth);
       expect(chosen.left, honest.left);
-    });
-
-    test('no conversation, no panel, and the columns still show', () {
-      final layout = forced(const Size(744, 440), session: false);
-      expect(layout.isExpanded, isTrue);
-      expect(layout.panelAvailable, isFalse);
-      expect(layout.detail, DetailPresentation.sheet);
     });
   });
 }

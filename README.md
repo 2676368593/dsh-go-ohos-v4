@@ -99,21 +99,21 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 装完打不开 / 闪退 | `hdc shell hilog -x` 看 `LastFatalMessage`；签名对但包和系统版本不匹配时也会这样 |
 | `hdc` 找不到设备 | 换线/换口，或 `hdc kill` 后重连；无线调试的端口每次开启都会变 |
 
-## 三栏布局（v6.2 新增）
-
-设置 › 界面 › 布局 › **三栏布局**（默认关）。开了以后，窗口只要够宽（≥600）就按平板那套展开，**手机横过来也是三栏**：
-
-| 窗口 | 关（默认） | 开 |
-|---|---|---|
-| 手机竖着 440×744 | 单栏 | 单栏（宽度不够，开关不生效） |
-| 手机横着 744×440（Pura X View 实测） | 单栏 | **左栏 68 + 对话 436 + 右侧信息栏 240** |
-| 平板 1120×736 / 更大 | 平板原有的 rail + 对话 + 信息栏 | 不变 |
-
-- 窄窗口用一套更窄的列宽（列表 300、对话 ≥360、信息栏 240–340），744 宽正好排满；窗口回到 ≥840 时用回原来那套（320 / 400 / 360–420）。
-- 信息栏折起来时，左边的会话列表会展开成侧栏（和宽屏上的行为一致）。
-- 实现：`AdaptiveLayout.resolve` 加 `threeColumns` 参数与 `narrow*` 一组列宽，`AdaptiveLayout` 带上 `sidebarWidth`；偏好存 `layout_three_columns`；界面页的开关进设置索引（`Spots.threeColumns`），搜索能搜到。
-- 测试：`app/test/shell/adaptive/adaptive_layout_test.dart` 新增 5 条（744×440 展开、关着仍单栏、竖屏不展开、平板不变、无会话时信息栏不出现）；界面页金图 `interface_dark/light` 由 goldens 流水线重渲。
-
+## 横屏侧栏（v6.2 新增）
+
+设置 › 界面 › 布局 › **横屏侧栏**（默认关）。开了以后，窗口宽度 ≥600 就按平板的骨架走：
+
+| 窗口 | 关（默认） | 开 |
+|---|---|---|
+| 手机竖着 440×744 | 单栏 | 单栏（宽度不够，开关不生效） |
+| 手机横着 744×440（Pura X View 实测） | 单栏 | **左侧会话列表 280 常驻 + 对话撑满其余、内容居中**；「对话详情」仍按 sheet 弹出，不占栏目 |
+| 平板 1120×736 及以上 | 平板原有布局（rail/侧栏 + 对话 + 信息栏） | 不变 |
+
+- 原来「矮窗口一律当手机」的规则只在没开这个开关时生效，所以竖着拿不受影响。
+- 窄窗口的列表比平板上窄一点（280 而不是 320），因为 744 里系统内边距会吃掉约 88dp；列表留不下 320 给对话时自动退回图标栏（rail）。
+- 实现：`AdaptiveLayout.resolve` 加 `threeColumns` 参数（这个开关最早想做三栏，所以 id 还叫 three-columns）与 `narrowSidebarWidth` / `narrowChatMin`；`AdaptiveLayout` 带上 `sidebarWidth`；偏好存 `layout_three_columns`；界面页那一行进设置索引（`Spots.threeColumns`），设置搜索能搜到。
+- 测试：`app/test/shell/adaptive/adaptive_layout_test.dart` 里一组 5 条（744×440 常驻列表、关着仍单栏、竖屏不展开、放不下时退回 rail、宽窗口不受影响）；界面页金图 `interface_dark/light` 由 goldens 流水线重渲。
+
 ## 跟上上游 1.6.1
 
 上游 1.6.1 只发了 Android 包，鸿蒙包由这里用它的源码自己编。这一版跨了两个上游版本（我们上一版跟的是 1.5.0）：**1.6.0** 是满月纪念版，改动很大；**1.6.1** 只修了启动动画。完整文案见上游 `docs/changelog.md` 与 `v1.6.0` / `v1.6.1` 的 Release。

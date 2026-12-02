@@ -101,17 +101,15 @@ abstract final class AdaptiveMetrics {
   /// The sidebar stays unfolded only while the chat keeps this much.
   static const chatComfort = 600.0;
 
-  /// A phone on its side in the three-column mode (the person asked for the
-  /// tablet's columns on a window that is wide but short): the same frame with
-  /// narrower columns, because 320 + 400 + 320 does not fit 744.
+  /// A phone on its side with the landscape list on (设置 › 界面 › 布局): the
+  /// tablet's conversation list beside the chat, in widths a 744 window has
+  /// room for. There is no detail column at this size — 对话详情 opens as the
+  /// sheet it opens as on any expanded window without room for a panel.
   static const narrowSidebarWidth = 280.0;
   static const narrowChatMin = 320.0;
-  static const narrowChatComfort = 360.0;
-  static const narrowPanelMin = 200.0;
-  static const narrowPanelMax = 320.0;
 
-  /// Where the three-column mode starts matching: anything narrower is a
-  /// phone held upright, and its columns would each be a sliver.
+  /// Where that mode starts matching: anything narrower is a phone held
+  /// upright, and a list would leave the chat a sliver.
   static const threeColumnsMin = WindowClass.mediumMin;
 
   /// Snapped to the 4dp grid.
@@ -156,10 +154,11 @@ class AdaptiveLayout {
   /// [window] is the whole window, [padding] the system insets (status and
   /// navigation bars, cutouts). [hasSession]: no conversation, no panel.
   ///
-  /// [threeColumns] is the person's choice (设置 › 界面 › 三栏布局): a window at
-  /// least [AdaptiveMetrics.threeColumnsMin] wide shows the tablet's columns
-  /// even when it is too short for [WindowClass.expanded], with the narrower
-  /// widths in [AdaptiveMetrics]. Off, the window classes decide alone.
+  /// [threeColumns] is the person's choice (设置 › 界面 › 布局 › 横屏侧栏; the
+  /// pref's id still says "three-columns", which is what it began as): a window
+  /// at least [AdaptiveMetrics.threeColumnsMin] wide keeps the conversation
+  /// list beside the chat even when it is too short for [WindowClass.expanded].
+  /// Off, the window classes decide alone.
   factory AdaptiveLayout.resolve({
     required Size window,
     EdgeInsets padding = EdgeInsets.zero,
@@ -176,28 +175,35 @@ class AdaptiveLayout {
     if (windowClass != WindowClass.expanded) {
       return AdaptiveLayout.compact(window: window, padding: padding, windowClass: windowClass);
     }
-    final sidebarWidth = narrow ? AdaptiveMetrics.narrowSidebarWidth : AdaptiveMetrics.sidebarWidth;
-    final chatMin = narrow ? AdaptiveMetrics.narrowChatMin : AdaptiveMetrics.chatMin;
-    final chatComfort = narrow ? AdaptiveMetrics.narrowChatComfort : AdaptiveMetrics.chatComfort;
-    final panelMin = narrow ? AdaptiveMetrics.narrowPanelMin : AdaptiveMetrics.panelMin;
-    final panelIdealMin = narrow ? AdaptiveMetrics.narrowPanelMin : AdaptiveMetrics.panelIdealMin;
-    final panelMax = narrow ? AdaptiveMetrics.narrowPanelMax : AdaptiveMetrics.panelMax;
     final inner = window.width - padding.left - padding.right;
+    if (narrow) {
+      // The list stands beside the chat or folds into the rail; the detail has
+      // no column of its own at this size and opens as a sheet.
+      final keepsChat = inner - AdaptiveMetrics.narrowSidebarWidth >= AdaptiveMetrics.narrowChatMin;
+      return AdaptiveLayout(
+        windowClass: windowClass,
+        window: window,
+        padding: padding,
+        left: sidebarOpen && keepsChat ? LeftPane.sidebar : LeftPane.rail,
+        sidebarWidth: AdaptiveMetrics.narrowSidebarWidth,
+        panelWidth: 0,
+        panelAvailable: false,
+        panelShown: false,
+        sidebarFits: keepsChat,
+      );
+    }
     // The panel gives way first: down to its minimum, then it doesn't show.
-    final room = inner - AdaptiveMetrics.railWidth - chatMin;
-    final ideal = ((window.width * AdaptiveMetrics.panelFraction / AdaptiveMetrics.panelStep).roundToDouble() *
-            AdaptiveMetrics.panelStep)
-        .clamp(panelIdealMin, panelMax);
-    final width = math.min(ideal, room);
-    final available = hasSession && width >= panelMin;
+    final room = inner - AdaptiveMetrics.railWidth - AdaptiveMetrics.chatMin;
+    final width = math.min(AdaptiveMetrics.panelIdeal(window.width), room);
+    final available = hasSession && width >= AdaptiveMetrics.panelMin;
     final shown = available && panelOpen;
-    final sidebarRoom = inner - sidebarWidth - chatComfort;
+    final sidebarRoom = inner - AdaptiveMetrics.sidebarWidth - AdaptiveMetrics.chatComfort;
     // A 4dp rounding step must not fold the sidebar as the window grows.
     // Decide from the continuous lower bound, then keep the drawn panel on
     // its grid within the chat's 600dp budget.
     final panelLowerBound = (window.width * AdaptiveMetrics.panelFraction - AdaptiveMetrics.panelStep / 2).clamp(
-      panelIdealMin,
-      panelMax,
+      AdaptiveMetrics.panelIdealMin,
+      AdaptiveMetrics.panelMax,
     );
     final fits = sidebarRoom >= (shown ? panelLowerBound : 0.0);
     final fittedWidth = shown && fits
@@ -208,7 +214,7 @@ class AdaptiveLayout {
       window: window,
       padding: padding,
       left: sidebarOpen && fits ? LeftPane.sidebar : LeftPane.rail,
-      sidebarWidth: sidebarWidth,
+      sidebarWidth: AdaptiveMetrics.sidebarWidth,
       panelWidth: available ? fittedWidth : 0,
       panelAvailable: available,
       panelShown: shown,

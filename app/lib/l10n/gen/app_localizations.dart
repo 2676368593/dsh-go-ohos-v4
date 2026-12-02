@@ -19881,7 +19881,7 @@ abstract class L10n {
   /// No description provided for @hubThreeColumns.
   ///
   /// In zh, this message translates to:
-  /// **'三栏布局'**
+  /// **'横屏侧栏'**
   String get hubThreeColumns;
 
   /// No description provided for @hubLayout.
@@ -19893,7 +19893,7 @@ abstract class L10n {
   /// No description provided for @hubThreeColumnsHint.
   ///
   /// In zh, this message translates to:
-  /// **'屏幕横过来够宽时，像平板一样把会话列表、对话和信息栏并排显示，而不是单栏的手机布局。'**
+  /// **'屏幕横过来够宽时，像平板一样常驻显示会话列表，内容居中，而不是单栏的手机布局。'**
   String get hubThreeColumnsHint;
 
   /// No description provided for @hubSettingsEngineExtensions.

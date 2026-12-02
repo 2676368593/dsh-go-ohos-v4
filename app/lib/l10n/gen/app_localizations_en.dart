@@ -11334,14 +11334,14 @@ class L10nEn extends L10n {
   String get hubSettingsWebPhoneLayoutHint => 'Adapt DSH Web to phone screens';
 
   @override
-  String get hubThreeColumns => 'Three columns';
+  String get hubThreeColumns => 'Landscape sidebar';
 
   @override
   String get hubLayout => 'Layout';
 
   @override
   String get hubThreeColumnsHint =>
-      'On its side and wide enough, the window shows the conversation list, the chat and the info panel side by side as a tablet does, not one phone column.';
+      'On its side and wide enough, keep the conversation list beside the chat as a tablet does, not one phone column.';
 
   @override
   String get hubSettingsEngineExtensions => 'Engine and extensions';
