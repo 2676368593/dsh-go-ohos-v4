@@ -960,6 +960,13 @@ abstract final class Spots {
     title: (l) => l.hubInterfaceHome,
     keywords: (l) => l.searchKwUiMode,
   );
+
+  static final threeColumns = SettingSpot(
+    'three-columns',
+    page: SettingsPageId.interface,
+    title: (l) => l.hubThreeColumns,
+    keywords: (l) => l.hubThreeColumnsHint,
+  );
   static final hardwareEnterSends = SettingSpot(
     'hardware-enter-sends',
     page: SettingsPageId.interface,
@@ -1322,6 +1329,7 @@ final _rows = <SettingSpot>[
   Spots.petMake,
   Spots.workshop,
   Spots.uiMode,
+  Spots.threeColumns,
   Spots.hardwareEnterSends,
   Spots.chatSuggestions,
   Spots.feelHaptics,

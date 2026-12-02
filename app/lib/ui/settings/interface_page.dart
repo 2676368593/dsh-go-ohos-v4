@@ -98,7 +98,7 @@ class InterfacePage extends ConsumerWidget {
           children: [
             SettingsSwitchTile(
               key: const ValueKey('interface-three-columns'),
-              title: l10n.hubThreeColumns,
+              spot: Spots.threeColumns,
               subtitle: l10n.hubThreeColumnsHint,
               value: layout.threeColumns,
               onChanged: (v) => unawaited(ref.read(layoutPrefsProvider.notifier).setThreeColumns(v)),
