@@ -1,4 +1,4 @@
-# DSH Go · 鸿蒙侧构建 v6.1
+# DSH Go · 鸿蒙侧构建 v6.2
 
 本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.6.1** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
 
@@ -11,13 +11,13 @@
 
 | 项 | 值 |
 |---|---|
-| 本仓库版本 | **v6.1**（2026-12-02）· 上一版 `v5.1` |
+| 本仓库版本 | **v6.2**（2026-12-02）· 上一版 `v6.1`（同一天的 1.6.1 包，没有三栏布局） |
 | 应用版本 | **1.6.1**（上游 `v1.6.1` / `f990e069`） |
 | 上游最新 | `v1.6.1` · 已跟上 |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 软件包 | **已发 Release**：[`v6.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v6.1) 里的 `dsh-go-v6.1-unsigned.hap` · `124,861,990` 字节 · sha256 `6A83078E53423FFFEF39A483E4C29A0DBC7F66B5965261507266874C9C5A74CF`（本机调试证书签名版 `124,947,554` 字节 · sha256 `83C49887FD0AD2711418CE7CE5FE12B074E133384C4EC2D53CD99BA61B4D8F39`） |
-| 包内版本号 | `module.json` 里 `versionName 1.6.1` / `versionCode 10601`（v6.0 及更早沿用基线 v9 的 `1.4.0` / `1`，见下面第 4 条） |
-| 历史版本 | [`v5.1`](https://github.com/2676368593/dsh-go-ohos-v4)（1.5.0，未打 tag）：122,439,387 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`<br>[`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
+| 软件包 | **已发 Release**：[`v6.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v6.2) 里的 `dsh-go-v6.2-unsigned.hap` · `124,875,072` 字节 · sha256 `D0EF62529828FD7413856E3F58FFD24B70BC0EE4F408805C33EAE989D1531883`（本机调试证书签名版 `124,959,842` 字节 · sha256 `50A088196D187A3706C1277C144962EBFF4A9C5A34763A7C8E563E7FA7893A26`） |
+| 包内版本号 | `module.json` 里 `versionName 1.6.1` / `versionCode 10602`（v6.0 及更早沿用基线 v9 的 `1.4.0` / `1`，见下面第 4 条） |
+| 历史版本 | [`v6.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v6.1)：124,861,990 字节 · sha256 `6A83078E53423FFFEF39A483E4C29A0DBC7F66B5965261507266874C9C5A74CF`<br>[`v5.1`](https://github.com/2676368593/dsh-go-ohos-v4)（1.5.0，未打 tag）：122,439,387 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`<br>[`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
 | 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
 
 HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
@@ -99,6 +99,21 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 装完打不开 / 闪退 | `hdc shell hilog -x` 看 `LastFatalMessage`；签名对但包和系统版本不匹配时也会这样 |
 | `hdc` 找不到设备 | 换线/换口，或 `hdc kill` 后重连；无线调试的端口每次开启都会变 |
 
+## 三栏布局（v6.2 新增）
+
+设置 › 界面 › 布局 › **三栏布局**（默认关）。开了以后，窗口只要够宽（≥600）就按平板那套展开，**手机横过来也是三栏**：
+
+| 窗口 | 关（默认） | 开 |
+|---|---|---|
+| 手机竖着 440×744 | 单栏 | 单栏（宽度不够，开关不生效） |
+| 手机横着 744×440（Pura X View 实测） | 单栏 | **左栏 68 + 对话 436 + 右侧信息栏 240** |
+| 平板 1120×736 / 更大 | 平板原有的 rail + 对话 + 信息栏 | 不变 |
+
+- 窄窗口用一套更窄的列宽（列表 300、对话 ≥360、信息栏 240–340），744 宽正好排满；窗口回到 ≥840 时用回原来那套（320 / 400 / 360–420）。
+- 信息栏折起来时，左边的会话列表会展开成侧栏（和宽屏上的行为一致）。
+- 实现：`AdaptiveLayout.resolve` 加 `threeColumns` 参数与 `narrow*` 一组列宽，`AdaptiveLayout` 带上 `sidebarWidth`；偏好存 `layout_three_columns`；界面页的开关进设置索引（`Spots.threeColumns`），搜索能搜到。
+- 测试：`app/test/shell/adaptive/adaptive_layout_test.dart` 新增 5 条（744×440 展开、关着仍单栏、竖屏不展开、平板不变、无会话时信息栏不出现）；界面页金图 `interface_dark/light` 由 goldens 流水线重渲。
+
 ## 跟上上游 1.6.1
 
 上游 1.6.1 只发了 Android 包，鸿蒙包由这里用它的源码自己编。这一版跨了两个上游版本（我们上一版跟的是 1.5.0）：**1.6.0** 是满月纪念版，改动很大；**1.6.1** 只修了启动动画。完整文案见上游 `docs/changelog.md` 与 `v1.6.0` / `v1.6.1` 的 Release。
@@ -179,10 +194,13 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 ## 测试机型
 
-| 机型 | 系统 | API | v6.1 实测 |
-|---|---|---|---|
-| HUAWEI MatePad 11.5"S（`TGR-W10`，`192.168.1.73:44939`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功（`install bundle successfully`）；`bm dump` 报 `versionName 1.6.1` / `versionCode 10601`；冷启动：系统启动页 → **鲸鱼动画**（截到座头鲸跃出水面那一帧）→ 图标 + `DSH Go` → **约 5.5 秒自动进首页，没有点屏幕**（1.6.1 的修复）；`设置 → 关于 DSH Go` 显示 `1.6.1 (10601)`；`hilog -x` 里没有 `LastFatalMessage` / FATAL；本机引擎仍是 `DSH 0.2.2-rc.1` + 「没有正常退出」，恢复卡片按第 1 条的阈值没有弹 |
-| HUAWEI Pura X View（`VOL-AL00`，`192.168.1.185:45127`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功（`versionName 1.6.1` / `versionCode 10601`）；冷启动同样**鲸鱼动画 → 约 5.5 秒自动进首页，没有点屏幕**（截到鲸尾 + 水珠那帧）；`hilog -x` 里没有 FATAL |
+| 机型 | 系统 | API | v6.1 实测 | v6.2 实测 |
+|---|---|---|---|---|
+| HUAWEI MatePad 11.5"S（`TGR-W10`，`192.168.1.73:44939`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功；冷启动：系统启动页 → **鲸鱼动画** → 图标 + `DSH Go` → **约 5.5 秒自动进首页**（1.6.1 的修复）；`设置 → 关于` 显示 `1.6.1 (10601)`；无 FATAL | 覆盖安装成功，`versionName 1.6.1` / `versionCode 10602`；竖屏进首页，引导与聊天正常（三栏布局开关默认关，竖屏本来就单栏） |
+| HUAWEI Pura X View（`VOL-AL00`，`192.168.1.185:45127`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功（`1.6.1` / `10601`）；冷启动**鲸鱼动画 → 约 5.5 秒自动进首页**；无 FATAL | 覆盖安装成功（`1.6.1` / `10602`）；横过来 744×440 时的三栏效果待确认（见下） |
+
+横屏三栏的验证：手机横过来是 744×440（渲染 2232×1320、3x），`AdaptiveLayout.resolve` 在这台机器上算出来的计划是 `rail 68 + chat 436 + panel 240`（`app/test/shell/adaptive/adaptive_layout_test.dart` 里有一条同样的 744×440 断言）。真机截图要人在设备前把手机转过去，**尚未截到**——README 这一行等截图后补。
+
 
 冷启动截帧存在本机 `v61/`：平板 `tablet-v61b-launch-1..6.jpeg`、手机 `phone-v61b-launch-1..5.jpeg`（都是 1.3 秒一帧）。两台上第 1 帧是系统启动页，第 2 帧鲸鱼跃出，第 3 帧图标 + `DSH Go`，第 4 帧起已经是首页。
 
@@ -192,7 +210,7 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 
 | 分支 | 内容 |
 |---|---|
-| `main` | v6.1：上游 `1.6.1`（`f990e069`）+ 上面四处改动 |
+| `main` | v6.2：上游 `1.6.1`（`f990e069`）+ 上面四处改动 + 三栏布局 |
 | `ohos/1.6.1` | 跟随上游时的工作分支（`03da7f9`）；内容已快进合进 `main`，可删 |
 | `wip/notify-pet` | 通知栏宠物实验（常驻工作状态通知带宠物图、完成通知），**未验证**：打包后启动崩溃，勿用于日常 |
 
@@ -205,6 +223,7 @@ cd dsh-go-ohos-v4
 
 - 鸿蒙工程构建见 [`app/ohos/README.md`](app/ohos/README.md)；Dart AOT 需要 macOS 工具链（与上游相同）。push 到 `main` 或 `ohos/**` 会跑 `.github/workflows/ohos-compile.yml` 编出 `app.so` + `flutter_assets`（artifact `ohos-aot-<sha>`）。
 - 换包：把 `ohos-aot` 解压后，用 `python3 tooling/ohos/repack-aot.py <ohos-aot 目录> <基线.hap> <out.hap>` 换进基线 HAP（只换 `libs/arm64-v8a/libapp.so` 与 `resources/rawfile/flutter_assets/**`，`flutter_assets` 整目录同步，1.6.0 新加的声音与鲸鱼素材会一并进包），再 `python3 tooling/ohos/patch-hap-manifest.py <in.hap> <out.hap> 1.6.1 10601` 改清单版本，最后签名。
-- 发出去的 v6.1 包用的是 `main` 上 `a1ed03fa` 编出的 Dart 产物（artifact `ohos-aot-a1ed03fa…`）：`03da7f9` 的第一版被 CI 的 Flutter 1 分片拦下（就是上面第 3 节的投稿选文件那条），修完重编重发，两台测试机装的都是重编后的包。
+- 发出去的 v6.2 包用的是 `main` 上 `91eab5c3` 编出的 Dart 产物（artifact `ohos-aot-91eab5c3…`）；`1f771017` 只改了一个测试桩（`app/test/state/import_file_test.dart`），不影响 `lib/`，所以包与它等价。
+- v6.1 用的是 `a1ed03fa`（`03da7f9` 的第一版被 CI 的 Flutter 1 分片拦下，就是上面第 3 节的投稿选文件那条）。
 - 跟随上游：`git remote add upstream https://github.com/ccch1mneyyy/dsh-Go && git fetch upstream`。本仓库与上游历史独立，改动按补丁方式合并（v6.1 就是这么做的：整体换成上游 `f990e069` 的树，再套回上面那几处修改）。
 - 上游仓库不收外部 PR，问题走 issue；这里的修复同样适合按上游 issue 格式反馈。
