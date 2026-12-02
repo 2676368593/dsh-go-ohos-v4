@@ -1,6 +1,6 @@
-# DSH Go · 鸿蒙侧构建 v5.0
+# DSH Go · 鸿蒙侧构建 v5.1
 
-本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.5.0** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加两处鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
+本仓库是上游 [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) 的**修改版**：在上游 **1.5.0** 的源码上，补上游没有发的鸿蒙（HarmonyOS）安装包，外加鸿蒙侧修复。除下面列出的改动外，源码与上游一致。
 
 ## 原作者与许可
 
@@ -11,12 +11,12 @@
 
 | 项 | 值 |
 |---|---|
-| 本仓库版本 | **v5.0**（2026-11-30）· 上一版 `v4.2` |
+| 本仓库版本 | **v5.1**（2026-11-30）· 上一版 `v5.0` |
 | 应用版本 | **1.5.0**（上游 `v1.5.0` / `f1e8321`） |
 | 上游最新 | `v1.5.0` · 已跟上 |
 | 应用包名 | `com.ztiehan.dshapp` |
-| 软件包 | [`dsh-go-v5.0-unsigned.hap`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0) · 122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455` |
-| 历史版本 | [`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
+| 软件包 | **未发布**（v5.1 只在本机构建并装机验证）：未签名 `122,439,387` 字节 · sha256 `6467EFEBE959C0BE61A7A5DCD72C559ABA01C803088B565B055814208FC90E0D`；调试证书签名 `122,524,940` 字节 · sha256 `09E71922EF70E6D0822694CEA18FC31DD18599A3BB709DE8CBA96027E4393BAE` |
+| 历史版本 | [`v5.0`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v5.0)：122,426,017 字节 · sha256 `95DA359F97BF913BEB0A91B55F87CF330C46DC807480077D84B6B46C9EF7B455`<br>[`v4.2`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.2)：122,353,063 字节 · sha256 `C788EDD8EF95A089724A65A88286D4F3480B6FEB626495158B7CB8C3D0D9223A`<br>[`v4.1`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4.1)：122,314,571 字节 · sha256 `8A133F85BBA6314704ABBC98AB9783D7F721D226AADBFB58B38FB7BD54B05A49`<br>[`v4`](https://github.com/2676368593/dsh-go-ohos-v4/releases/tag/v4)：122,310,571 字节 · sha256 `9EEBD55347A8737E97A00A7601CF565F002F42EEFCD498417E58206B62950412` |
 | 签名 | **未签名**：安装前自己签（调试或发布证书都行），命令见下 |
 
 HAP 里的 Dart 侧由仓库自带的 `ohos-compile` 流水线在 macOS 上编出 `app.so` + `flutter_assets`，替换进基线包；`.github/workflows/` 就是流水线本体。**仓库只发未签名包**，签名材料不进仓库。
