@@ -109,6 +109,8 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 手机横着 744×440（Pura X View 实测） | 单栏 | **左侧会话列表 280 常驻 + 对话撑满其余、内容居中**；「对话详情」仍按 sheet 弹出，不占栏目 |
 | 平板 1120×736 及以上 | 平板原有布局（rail/侧栏 + 对话 + 信息栏） | 不变 |
 
+![横屏侧栏：左边会话列表常驻，右边对话居中](docs/assets/harmony-landscape-v6.2.jpg)
+
 - 原来「矮窗口一律当手机」的规则只在没开这个开关时生效，所以竖着拿不受影响。
 - 窄窗口的列表比平板上窄一点（280 而不是 320），因为 744 里系统内边距会吃掉约 88dp；列表留不下 320 给对话时自动退回图标栏（rail）。
 - 实现：`AdaptiveLayout.resolve` 加 `threeColumns` 参数（这个开关最早想做三栏，所以 id 还叫 three-columns）与 `narrowSidebarWidth` / `narrowChatMin`；`AdaptiveLayout` 带上 `sidebarWidth`；偏好存 `layout_three_columns`；界面页那一行进设置索引（`Spots.threeColumns`），设置搜索能搜到。
@@ -197,7 +199,7 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 | 机型 | 系统 | API | v6.1 实测 | v6.2 实测 |
 |---|---|---|---|---|
 | HUAWEI MatePad 11.5"S（`TGR-W10`，`192.168.1.73:44939`） | HarmonyOS 7.0.0.111（SP18C00E111R2P2） | 26 | 覆盖安装成功；冷启动：系统启动页 → **鲸鱼动画** → 图标 + `DSH Go` → **约 5.5 秒自动进首页**（1.6.1 的修复）；`设置 → 关于` 显示 `1.6.1 (10601)`；无 FATAL | 覆盖安装成功，`versionName 1.6.1` / `versionCode 10604`；竖屏进首页，引导与聊天正常（三栏布局开关默认关，竖屏本来就单栏） |
-| HUAWEI Pura X View（`VOL-AL00`，`192.168.1.185:45127`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功（`1.6.1` / `10601`）；冷启动**鲸鱼动画 → 约 5.5 秒自动进首页**；无 FATAL | 覆盖安装成功（`1.6.1` / `10604`）；**横过来 744×440：左侧会话列表 280 常驻 + 对话撑满、内容居中**（`v62c/phone-v62-landscape-sidebar.jpeg`） |
+| HUAWEI Pura X View（`VOL-AL00`，`192.168.1.185:45127`） | HarmonyOS 7.0.0.115（SP10C00E100R5P6） | 26 | 覆盖安装成功（`1.6.1` / `10601`）；冷启动**鲸鱼动画 → 约 5.5 秒自动进首页**；无 FATAL | 覆盖安装成功（`1.6.1` / `10604`）；**横过来 744×440：左侧会话列表 280 常驻 + 对话撑满、内容居中**（见上面的实拍） |
 
 横屏侧栏的验证：手机横过来是 744×440（渲染 2232×1320、DPR 3）。**踩到一个坑**：横屏时左右内边距被算成各 220dp，内容只剩 304dp，侧栏永远判「放不下」，所以第一版只出到图标栏。根因是 `MirroredSideInsets` 把 `displayFeatures` 里的挖孔一律当成「从某一侧伸进来」——
 
@@ -205,7 +207,7 @@ unzip -p dsh-go-v6.1-unsigned.hap module.json | grep -iE '"minAPIVersion"|"targe
 - Flutter 的 `displayFeatures` 给的是逻辑像素，而且 oh-flutter 传的是**竖屏坐标**（208..231dp），横过来后这颗洞并不贴窗口边缘；
 - 旧规则算出 231dp，镜像到两侧后吃掉 220dp。
 
-现在只有**贴窗口边缘的挖孔**才占内边距（另加 48dp 上限兜底）。修完 744 宽里 `侧栏 280 + 对话 464`，真机截图见 `v62c/phone-v62-landscape-sidebar.jpeg`。
+现在只有**贴窗口边缘的挖孔**才占内边距（另加 48dp 上限兜底）。修完 744 宽里 `侧栏 280 + 对话 464`，真机实拍见上面的 [docs/assets/harmony-landscape-v6.2.jpg](docs/assets/harmony-landscape-v6.2.jpg)。
 
 
 冷启动截帧存在本机 `v61/`：平板 `tablet-v61b-launch-1..6.jpeg`、手机 `phone-v61b-launch-1..5.jpeg`（都是 1.3 秒一帧）。两台上第 1 帧是系统启动页，第 2 帧鲸鱼跃出，第 3 帧图标 + `DSH Go`，第 4 帧起已经是首页。
