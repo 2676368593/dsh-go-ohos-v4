@@ -101,6 +101,19 @@ abstract final class AdaptiveMetrics {
   /// The sidebar stays unfolded only while the chat keeps this much.
   static const chatComfort = 600.0;
 
+  /// A phone on its side in the three-column mode (the person asked for the
+  /// tablet's columns on a window that is wide but short): the same frame with
+  /// narrower columns, because 320 + 400 + 320 does not fit 744.
+  static const narrowSidebarWidth = 300.0;
+  static const narrowChatMin = 360.0;
+  static const narrowChatComfort = 400.0;
+  static const narrowPanelMin = 240.0;
+  static const narrowPanelMax = 340.0;
+
+  /// Where the three-column mode starts matching: anything narrower is a
+  /// phone held upright, and its columns would each be a sliver.
+  static const threeColumnsMin = WindowClass.mediumMin;
+
   /// Snapped to the 4dp grid.
   static double panelIdeal(double windowWidth) {
     final raw = (windowWidth * panelFraction / panelStep).roundToDouble() * panelStep;
@@ -121,6 +134,7 @@ class AdaptiveLayout {
     required this.window,
     required this.padding,
     required this.left,
+    required this.sidebarWidth,
     required this.panelWidth,
     required this.panelAvailable,
     required this.panelShown,
@@ -133,6 +147,7 @@ class AdaptiveLayout {
     this.padding = EdgeInsets.zero,
     this.windowClass = WindowClass.compact,
   }) : left = LeftPane.none,
+       sidebarWidth = 0,
        panelWidth = 0,
        panelAvailable = false,
        panelShown = false,
@@ -140,30 +155,49 @@ class AdaptiveLayout {
 
   /// [window] is the whole window, [padding] the system insets (status and
   /// navigation bars, cutouts). [hasSession]: no conversation, no panel.
+  ///
+  /// [threeColumns] is the person's choice (设置 › 界面 › 三栏布局): a window at
+  /// least [AdaptiveMetrics.threeColumnsMin] wide shows the tablet's columns
+  /// even when it is too short for [WindowClass.expanded], with the narrower
+  /// widths in [AdaptiveMetrics]. Off, the window classes decide alone.
   factory AdaptiveLayout.resolve({
     required Size window,
     EdgeInsets padding = EdgeInsets.zero,
     required bool hasSession,
     bool sidebarOpen = true,
     bool panelOpen = true,
+    bool threeColumns = false,
   }) {
-    final windowClass = WindowClass.ofSize(window);
+    // A phone on its side: wide enough for the columns, too short to be one.
+    final narrow = window.width >= AdaptiveMetrics.threeColumnsMin && window.width < WindowClass.expandedMin;
+    final windowClass = threeColumns && window.width >= AdaptiveMetrics.threeColumnsMin
+        ? WindowClass.expanded
+        : WindowClass.ofSize(window);
     if (windowClass != WindowClass.expanded) {
       return AdaptiveLayout.compact(window: window, padding: padding, windowClass: windowClass);
     }
+    final sidebarWidth = narrow ? AdaptiveMetrics.narrowSidebarWidth : AdaptiveMetrics.sidebarWidth;
+    final chatMin = narrow ? AdaptiveMetrics.narrowChatMin : AdaptiveMetrics.chatMin;
+    final chatComfort = narrow ? AdaptiveMetrics.narrowChatComfort : AdaptiveMetrics.chatComfort;
+    final panelMin = narrow ? AdaptiveMetrics.narrowPanelMin : AdaptiveMetrics.panelMin;
+    final panelIdealMin = narrow ? AdaptiveMetrics.narrowPanelMin : AdaptiveMetrics.panelIdealMin;
+    final panelMax = narrow ? AdaptiveMetrics.narrowPanelMax : AdaptiveMetrics.panelMax;
     final inner = window.width - padding.left - padding.right;
     // The panel gives way first: down to its minimum, then it doesn't show.
-    final room = inner - AdaptiveMetrics.railWidth - AdaptiveMetrics.chatMin;
-    final width = math.min(AdaptiveMetrics.panelIdeal(window.width), room);
-    final available = hasSession && width >= AdaptiveMetrics.panelMin;
+    final room = inner - AdaptiveMetrics.railWidth - chatMin;
+    final ideal = ((window.width * AdaptiveMetrics.panelFraction / AdaptiveMetrics.panelStep).roundToDouble() *
+            AdaptiveMetrics.panelStep)
+        .clamp(panelIdealMin, panelMax);
+    final width = math.min(ideal, room);
+    final available = hasSession && width >= panelMin;
     final shown = available && panelOpen;
-    final sidebarRoom = inner - AdaptiveMetrics.sidebarWidth - AdaptiveMetrics.chatComfort;
+    final sidebarRoom = inner - sidebarWidth - chatComfort;
     // A 4dp rounding step must not fold the sidebar as the window grows.
     // Decide from the continuous lower bound, then keep the drawn panel on
     // its grid within the chat's 600dp budget.
     final panelLowerBound = (window.width * AdaptiveMetrics.panelFraction - AdaptiveMetrics.panelStep / 2).clamp(
-      AdaptiveMetrics.panelIdealMin,
-      AdaptiveMetrics.panelMax,
+      panelIdealMin,
+      panelMax,
     );
     final fits = sidebarRoom >= (shown ? panelLowerBound : 0.0);
     final fittedWidth = shown && fits
@@ -174,6 +208,7 @@ class AdaptiveLayout {
       window: window,
       padding: padding,
       left: sidebarOpen && fits ? LeftPane.sidebar : LeftPane.rail,
+      sidebarWidth: sidebarWidth,
       panelWidth: available ? fittedWidth : 0,
       panelAvailable: available,
       panelShown: shown,
@@ -185,6 +220,10 @@ class AdaptiveLayout {
   final Size window;
   final EdgeInsets padding;
   final LeftPane left;
+
+  /// The sidebar's content width when it unfolds ([AdaptiveMetrics.sidebarWidth],
+  /// or the narrower one in the three-column mode).
+  final double sidebarWidth;
 
   /// The panel's content width (system insets excluded); 0 when it can't show.
   final double panelWidth;
@@ -204,7 +243,7 @@ class AdaptiveLayout {
   double get leftWidth => switch (left) {
     LeftPane.none => 0,
     LeftPane.rail => AdaptiveMetrics.railWidth,
-    LeftPane.sidebar => AdaptiveMetrics.sidebarWidth,
+    LeftPane.sidebar => sidebarWidth,
   };
 
   /// The left column on screen, the inset it covers included.
@@ -236,6 +275,7 @@ class AdaptiveLayout {
       other.window == window &&
       other.padding == padding &&
       other.left == left &&
+      other.sidebarWidth == sidebarWidth &&
       other.panelWidth == panelWidth &&
       other.panelAvailable == panelAvailable &&
       other.panelShown == panelShown &&
@@ -243,7 +283,7 @@ class AdaptiveLayout {
 
   @override
   int get hashCode =>
-      Object.hash(windowClass, window, padding, left, panelWidth, panelAvailable, panelShown, sidebarFits);
+      Object.hash(windowClass, window, padding, left, sidebarWidth, panelWidth, panelAvailable, panelShown, sidebarFits);
 
   @override
   String toString() =>

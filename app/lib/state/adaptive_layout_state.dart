@@ -1,6 +1,7 @@
 // What the person chose about the wide-screen columns (sidebar unfolded,
-// detail panel shown), kept across launches, and the one 对话详情 tab shared
-// by the page, the sheet and the panel.
+// detail panel shown, and whether a window only just wide enough gets them),
+// kept across launches, and the one 对话详情 tab shared by the page, the
+// sheet and the panel.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +10,12 @@ import 'session_tab.dart';
 
 /// The person's choices for wide windows. Both start unfolded.
 class LayoutPrefs {
-  const LayoutPrefs({this.sidebarOpen = true, this.panelOpen = true, this.loaded = false});
+  const LayoutPrefs({
+    this.sidebarOpen = true,
+    this.panelOpen = true,
+    this.threeColumns = false,
+    this.loaded = false,
+  });
 
   /// The conversation list unfolds into a sidebar when it fits.
   final bool sidebarOpen;
@@ -17,12 +23,17 @@ class LayoutPrefs {
   /// 对话详情 stays open beside the chat.
   final bool panelOpen;
 
+  /// A window only just wide enough (a phone on its side) shows the columns
+  /// too, in their narrower widths, instead of the single phone column.
+  final bool threeColumns;
+
   /// The stored values are in (until then, the defaults show).
   final bool loaded;
 
-  LayoutPrefs copyWith({bool? sidebarOpen, bool? panelOpen, bool? loaded}) => LayoutPrefs(
+  LayoutPrefs copyWith({bool? sidebarOpen, bool? panelOpen, bool? threeColumns, bool? loaded}) => LayoutPrefs(
     sidebarOpen: sidebarOpen ?? this.sidebarOpen,
     panelOpen: panelOpen ?? this.panelOpen,
+    threeColumns: threeColumns ?? this.threeColumns,
     loaded: loaded ?? this.loaded,
   );
 
@@ -31,15 +42,17 @@ class LayoutPrefs {
       other is LayoutPrefs &&
       other.sidebarOpen == sidebarOpen &&
       other.panelOpen == panelOpen &&
+      other.threeColumns == threeColumns &&
       other.loaded == loaded;
 
   @override
-  int get hashCode => Object.hash(sidebarOpen, panelOpen, loaded);
+  int get hashCode => Object.hash(sidebarOpen, panelOpen, threeColumns, loaded);
 }
 
 class LayoutPrefsController extends Notifier<LayoutPrefs> {
   static const sidebarKey = 'layout_sidebar_open';
   static const panelKey = 'layout_detail_panel_open';
+  static const threeColumnsKey = 'layout_three_columns';
 
   late Future<void> _loaded;
 
@@ -56,6 +69,7 @@ class LayoutPrefsController extends Notifier<LayoutPrefs> {
       state = LayoutPrefs(
         sidebarOpen: prefs.getBool(sidebarKey) ?? true,
         panelOpen: prefs.getBool(panelKey) ?? true,
+        threeColumns: prefs.getBool(threeColumnsKey) ?? false,
         loaded: true,
       );
     } catch (_) {
@@ -80,6 +94,8 @@ class LayoutPrefsController extends Notifier<LayoutPrefs> {
   Future<void> setSidebarOpen(bool open) => _save(sidebarKey, open, state.copyWith(sidebarOpen: open));
 
   Future<void> setPanelOpen(bool open) => _save(panelKey, open, state.copyWith(panelOpen: open));
+
+  Future<void> setThreeColumns(bool on) => _save(threeColumnsKey, on, state.copyWith(threeColumns: on));
 
   Future<void> togglePanel() async {
     await _loaded;

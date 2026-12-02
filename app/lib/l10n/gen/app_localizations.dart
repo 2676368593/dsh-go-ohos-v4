@@ -19878,6 +19878,24 @@ abstract class L10n {
   /// **'为手机屏幕重排网页版'**
   String get hubSettingsWebPhoneLayoutHint;
 
+  /// No description provided for @hubThreeColumns.
+  ///
+  /// In zh, this message translates to:
+  /// **'三栏布局'**
+  String get hubThreeColumns;
+
+  /// No description provided for @hubLayout.
+  ///
+  /// In zh, this message translates to:
+  /// **'布局'**
+  String get hubLayout;
+
+  /// No description provided for @hubThreeColumnsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏幕横过来够宽时，像平板一样把会话列表、对话和信息栏并排显示，而不是单栏的手机布局。'**
+  String get hubThreeColumnsHint;
+
   /// No description provided for @hubSettingsEngineExtensions.
   ///
   /// In zh, this message translates to:

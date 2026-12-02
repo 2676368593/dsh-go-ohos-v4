@@ -301,6 +301,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
       hasSession: sessionId != null,
       sidebarOpen: prefs.sidebarOpen,
       panelOpen: prefs.panelOpen,
+      threeColumns: prefs.threeColumns,
     );
     // No quick panel beside a sidebar (the swipes are off there), or once
     // it's turned off: one left open goes, at once, as the window changes.

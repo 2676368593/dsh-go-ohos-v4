@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../state/adaptive_layout_state.dart';
 import '../../state/android_features.dart';
 import '../../state/app_mode_state.dart';
 import '../../state/engine_settings_state.dart';
@@ -53,6 +54,7 @@ class InterfacePage extends ConsumerWidget {
     final tableTint = ref.watch(tableTintProvider);
     final engine = ref.watch(engineSettingsProvider).value;
     final quickPanel = ref.watch(quickPanelProvider);
+    final layout = ref.watch(layoutPrefsProvider);
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
     final sounds = ref.watch(operatingSystemProvider) != 'ohos';
     return AppPage.list(
@@ -89,6 +91,18 @@ class InterfacePage extends ConsumerWidget {
                   onTap: () => choose(context, ref, m),
                 ),
               ),
+          ],
+        ),
+        SettingsSection(
+          title: l10n.hubLayout,
+          children: [
+            SettingsSwitchTile(
+              key: const ValueKey('interface-three-columns'),
+              title: l10n.hubThreeColumns,
+              subtitle: l10n.hubThreeColumnsHint,
+              value: layout.threeColumns,
+              onChanged: (v) => unawaited(ref.read(layoutPrefsProvider.notifier).setThreeColumns(v)),
+            ),
           ],
         ),
         SettingsSection(

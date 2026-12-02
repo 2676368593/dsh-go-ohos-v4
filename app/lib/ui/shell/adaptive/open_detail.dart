@@ -44,6 +44,7 @@ DetailPresentation openAdaptiveDetail(
         hasSession: true,
         sidebarOpen: prefs.sidebarOpen,
         panelOpen: prefs.panelOpen,
+        threeColumns: prefs.threeColumns,
       );
   final controller = container.read(layoutPrefsProvider.notifier);
   final navigator = Navigator.of(context);

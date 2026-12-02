@@ -233,4 +233,57 @@ void main() {
     expect(_resolve(1280).hashCode, _resolve(1280).hashCode);
     expect(_resolve(1280), isNot(_resolve(1280, panelOpen: false)));
   });
+
+  group('three columns asked for on a phone on its side', () {
+    AdaptiveLayout forced(Size window, {bool session = true, bool sidebarOpen = true, bool panelOpen = true}) =>
+        AdaptiveLayout.resolve(
+          window: window,
+          hasSession: session,
+          sidebarOpen: sidebarOpen,
+          panelOpen: panelOpen,
+          threeColumns: true,
+        );
+
+    test('744x440 gets the tablet frame in the narrower widths', () {
+      final layout = forced(const Size(744, 440));
+      expect(layout.isExpanded, isTrue);
+      expect(layout.windowClass, WindowClass.expanded);
+      expect(layout.left, LeftPane.rail);
+      expect(layout.sidebarWidth, AdaptiveMetrics.narrowSidebarWidth);
+      expect(layout.panelWidth, AdaptiveMetrics.narrowPanelMin);
+      expect(layout.panelShown, isTrue);
+      expect(layout.chatRect.width, 744 - 68 - AdaptiveMetrics.narrowPanelMin);
+      expect(layout.chatRect.width, greaterThanOrEqualTo(AdaptiveMetrics.narrowChatMin));
+      expect(layout.detail, DetailPresentation.panel);
+    });
+
+    test('without the choice the same window is one column', () {
+      final layout = _resolve(744, height: 440);
+      expect(layout.isExpanded, isFalse);
+      expect(layout.left, LeftPane.none);
+      expect(layout.panelShown, isFalse);
+    });
+
+    test('a phone held upright keeps one column even with the choice', () {
+      final layout = forced(const Size(440, 744));
+      expect(layout.isExpanded, isFalse);
+      expect(layout.left, LeftPane.none);
+      expect(layout.detail, DetailPresentation.page);
+    });
+
+    test('a wide window is unchanged by the choice', () {
+      final honest = _resolve(1280);
+      final chosen = forced(const Size(1280, 800));
+      expect(chosen.sidebarWidth, AdaptiveMetrics.sidebarWidth);
+      expect(chosen.panelWidth, honest.panelWidth);
+      expect(chosen.left, honest.left);
+    });
+
+    test('no conversation, no panel, and the columns still show', () {
+      final layout = forced(const Size(744, 440), session: false);
+      expect(layout.isExpanded, isTrue);
+      expect(layout.panelAvailable, isFalse);
+      expect(layout.detail, DetailPresentation.sheet);
+    });
+  });
 }
