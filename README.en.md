@@ -1,4 +1,4 @@
-> **Modified build for HarmonyOS**: this repository is a fork of upstream [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) (AGPL-3.0), built from upstream 1.6.1 — currently v6.2.
+> **HarmonyOS builds**: this repository publishes HarmonyOS packages of upstream [dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) (AGPL-3.0). **v7.0** is the official upstream 2.3.0 HarmonyOS HAP with product-level patches only (equal-length bundle rename to `com.ztiehan.dshapp`, JS image-codec fallback for HarmonyOS 7 attachments, and `@hms.` → `@hms:` HMS module names restoring scanning). The source tree here still tracks the 1.6.1 modifications of v6.2; see **[README.md](README.md)** (Chinese) and [`ohos-patches/2.3.0/`](ohos-patches/2.3.0/README.md) for the patches.
 > See **[README.md](README.md)** (Chinese) for the changes, side-loading steps and tested devices.
 <p align="center">
   <a href="README.md">简体中文</a> · <b>English</b>
